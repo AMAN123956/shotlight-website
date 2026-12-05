@@ -2,115 +2,93 @@
 import Icon from '../Icon.astro';
 // Wording note (owner's decision, 2026-11-15): the app isn't sandboxed, so macOS enforces nothing. The claim is
 // "no networking code", and /verify shows how to check it. Don't bring back "no network permission".
-// The "0 B" strip is an illustration of that claim, not a live counter.
-const rows: [string, string, string][] = [
-  ['Screenshots leave your Mac', 'Never', 'Often'],
-  ['Account required', 'No', 'Often'],
-  ['Works offline', 'Fully', 'Varies'],
-  ['Flags secrets in captures', 'Yes', 'Rarely'],
-];
-const checks = [
-  'No account and no analytics in the app',
-  'Reads only the folders you pick',
-  'Secrets are blanked before naming or search',
-];
+// The slip is an illustration of that claim (like the old "0 B" strip), not a live counter. Every line on it is
+// something other apps do that Shotlight can't: it has no code to do any of it.
+const slip: string[] = ['Screenshots uploaded', 'Words read, sent anywhere', 'Accounts', 'Analytics events', 'Licence checks', 'Update checks'];
 ---
-<section id="private" class="sec-s wrap" data-section="privacy">
+<section id="private" class="sec wrap" data-section="privacy">
   <div class="pv">
-    <div class="glow" aria-hidden="true"></div>
-
     <div class="left">
-      <span class="dpill"><i></i>Private by construction</span>
-      <h2>Your screenshots <span class="serif">never leave</span> your Mac.</h2>
-      <p class="lead">Shotlight reads them with Apple's on-device tools and has no networking code at all. <a href="/verify" data-track="privacy_verify">Check it yourself</a>.</p>
-      <ul class="checks">
-        {checks.map((c) => <li><span class="ck"><Icon name="check" class="ic" /></span>{c}</li>)}
-      </ul>
-      <a class="pv-link" href="/privacy" data-track="privacy_page">Read the privacy page<Icon name="arrow" class="ic ic-sm" /></a>
-    </div>
-
-    <div class="right">
-      <div class="zero">
-        <span class="wf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 20h.01"></path></svg></span>
-        <div class="zt"><b>Wi‑Fi off</b><small>Everything still works</small></div>
-        <div class="zn"><span class="mono">0<em>B</em></span><small>sent by Shotlight</small></div>
+      <span class="pill">Private by design</span>
+      <h2 class="h2">Your screenshots <span class="serif">never leave</span> your Mac.</h2>
+      <p class="lead">Shotlight has no networking code at all. Not for an account, a licence check or an update. Here is what happens to a screenshot instead:</p>
+      <ol class="how3">
+        <li><span class="n">1</span><b>Apple Vision reads it, on your Mac</b><p>Every line of text, plus what's in the picture.</p></li>
+        <li><span class="n">2</span><b>Secrets are masked first</b><p>A card number like <code class="redact" data-redact>4242 4242 4242 4242</code> never reaches the name, the search index or the model.</p></li>
+        <li><span class="n">3</span><b>Apple Intelligence names it, on your Mac</b><p>The on-device model. Nothing is uploaded or downloaded.</p></li>
+      </ol>
+      <div class="links">
+        <a class="btn btn-ghost btn-md" href="/verify" data-track="privacy_verify">Check it yourself<Icon name="arrow" class="ic ic-sm" /></a>
+        <a class="btn btn-ghost btn-md" href="/privacy" data-track="privacy_page">Read the privacy page</a>
       </div>
-
-      <div class="cmpwrap">
-        <div class="cmpx" role="table" aria-label="Shotlight compared with cloud screenshot apps">
-          <div class="hl" aria-hidden="true"></div>
-          <div class="row-c" role="row">
-            <div class="c h" role="columnheader"><span class="sr-only">Feature</span></div>
-            <div class="c h us" role="columnheader">Shotlight</div>
-            <div class="c h them" role="columnheader">Cloud apps</div>
-          </div>
-          {rows.map(([label, us, them]) => (
-            <div class="row-c" role="row">
-              <div class="c lab" role="rowheader">{label}</div>
-              <div class="c us" role="cell"><Icon name="check" class="ic" />{us}</div>
-              <div class="c them" role="cell"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"></path></svg>{them}</div>
-            </div>
-          ))}
-        </div>
-        <p class="foot">General comparison. Individual apps differ.</p>
+    </div>
+    <div class="right">
+      <div class="slip" role="img" aria-label="What Shotlight sent from this Mac since install: nothing. Zero bytes.">
+        <div class="hd"><b>SHOTLIGHT</b><small>What it sent from this Mac · since install</small></div>
+        {slip.map((l) => <div class="ln"><span>{l}</span><span>0</span></div>)}
+        <div class="tot"><b>TOTAL</b><span class="big">0 B</span></div>
+        <div class="ft">Works the same with Wi‑Fi off.</div>
+      </div>
+      <div class="guardcard">
+        <div class="g"><div class="gi"><img src="/home/otp.webp" alt="" width="960" height="600" loading="lazy" /></div><span class="stamp">PRIVATE</span></div>
+        <div><b>Guard catches what slipped in</b><p>Keys, card numbers and one-time codes: blurred, out of search and Spotlight, and in the Trash after a few days if you like.</p></div>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  .pv {
-    position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: center;
-    padding: 48px 52px; border-radius: 36px; color: var(--app-text);
-    background: linear-gradient(180deg, #131317, #0C0C0F); border: 1px solid #23232b; box-shadow: 0 30px 70px rgba(10, 10, 12, 0.26);
-  }
-  .glow { position: absolute; width: 520px; height: 360px; right: -140px; top: -160px; border-radius: 50%; background: rgba(212, 255, 63, 0.15); filter: blur(100px); pointer-events: none; }
-  .pv > :not(.glow) { position: relative; }
-  .dpill { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px 0 10px; border-radius: 999px; background: rgba(212, 255, 63, 0.1); border: 1px solid rgba(212, 255, 63, 0.35); font-size: 13px; font-weight: 500; color: var(--beam); }
-  .dpill i { width: 7px; height: 7px; border-radius: 50%; background: var(--beam); box-shadow: 0 0 0 3px rgba(212, 255, 63, 0.22); }
-  h2 { font-size: clamp(32px, 3.4vw, 44px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; color: #fff; margin-top: 16px; text-wrap: balance; }
-  h2 .serif { color: var(--beam); }
-  .lead { color: #C4C4CE; margin-top: 14px; font-size: 16.5px; line-height: 1.55; max-width: 460px; }
-  .lead a { color: var(--beam); text-decoration-color: rgba(212, 255, 63, 0.5); }
-  .lead a:hover { color: var(--beam-2); }
-  .checks { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-direction: column; gap: 10px; }
-  .checks li { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #E6E6EC; }
-  .ck { flex: none; width: 22px; height: 22px; border-radius: 50%; background: rgba(212, 255, 63, 0.14); border: 1px solid rgba(212, 255, 63, 0.4); display: inline-flex; align-items: center; justify-content: center; }
-  .ck :global(.ic) { width: 12px; height: 12px; stroke: var(--beam); stroke-width: 3; }
-  .pv-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--beam); font-weight: 500; font-size: 15px; text-underline-offset: 5px; }
-  .pv-link:hover { color: var(--beam-2); }
+  .pv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: 64px; align-items: center; padding: 72px 64px; border-radius: 40px; background: linear-gradient(180deg, #fff, #FBFAF5); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(60, 50, 20, 0.08); }
+  .left .h2 { margin-top: 18px; }
+  .left .h2 .serif { color: var(--beam-ink); }
+  .left .lead { margin-top: 18px; max-width: 500px; }
+  .how3 { list-style: none; padding: 0; margin: 30px 0 0; }
+  .how3 li { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 2px 14px; padding: 12px 0; }
+  .how3 li:not(:last-child)::after { content: ''; position: absolute; left: 19.5px; top: 52px; bottom: -12px; width: 1.5px; background: repeating-linear-gradient(var(--line-strong) 0 4px, transparent 4px 8px); }
+  .n { grid-row: span 2; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--surface-2); font: 600 14px var(--mono); }
+  .how3 li:nth-child(2) .n { background: var(--coral-tint); color: var(--coral-ink); }
+  .how3 li:nth-child(3) .n { background: var(--beam); }
+  .how3 b { font-size: 16px; font-weight: 600; }
+  .how3 p { font-size: 14.5px; color: var(--text-3); }
+  .redact { display: inline-block; min-width: 150px; font: 500 13px var(--mono); background: var(--surface-2); border-radius: 6px; padding: 1px 6px; color: var(--ink); }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-  .right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .zero { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 22px; background: linear-gradient(180deg, #1A1A20, #141418); border: 1px solid #2c2c35; }
-  .wf { width: 38px; height: 38px; border-radius: 12px; background: #22222a; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-  .wf .ic { width: 19px; height: 19px; stroke: #D8D8DE; }
-  .zt b { display: block; font-size: 15.5px; color: #fff; }
-  .zt small, .zn small { display: block; font-size: 12.5px; color: var(--app-mut); margin-top: 1px; }
-  .zn { margin-left: auto; text-align: right; }
-  .zn .mono { font-weight: 600; font-size: 30px; line-height: 1; letter-spacing: -0.03em; color: var(--beam); }
-  .zn em { font-size: 15px; font-style: normal; color: #9aa83a; margin-left: 3px; }
+  .right { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+  .slip { position: relative; width: min(380px, 100%); padding: 26px 26px 34px; background: #FFFEFA; color: #1c1b18; font: 500 13.5px/1.5 var(--mono); transform: rotate(1.6deg); box-shadow: 0 2px 2px rgba(0, 0, 0, 0.04), 0 24px 50px rgba(60, 50, 20, 0.18); transition: transform 600ms cubic-bezier(0.3, 1.32, 0.5, 1); }
+  .slip:hover { transform: rotate(0deg) translateY(-4px); }
+  .slip::before { content: ''; position: absolute; top: -10px; left: 50%; width: 96px; height: 24px; transform: translateX(-50%) rotate(-2deg); background: var(--tape); }
+  .slip::after { content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: linear-gradient(-45deg, transparent 7px, #FFFEFA 0) 0 0 / 14px 10px, linear-gradient(45deg, transparent 7px, #FFFEFA 0) 0 0 / 14px 10px; }
+  .hd { text-align: center; padding-bottom: 12px; border-bottom: 1.5px dashed #cfc9b8; }
+  .hd b { display: block; font-size: 15px; letter-spacing: 0.14em; }
+  .hd small { display: block; font-size: 11.5px; color: #6b6659; margin-top: 2px; }
+  .ln { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+  .ln span:last-child { font-weight: 600; }
+  .tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-top: 12px; border-top: 1.5px dashed #cfc9b8; }
+  .tot b { font-size: 13px; letter-spacing: 0.1em; }
+  .big { font: 600 44px/1 var(--mono); letter-spacing: -0.04em; background: linear-gradient(transparent 62%, var(--beam) 62% 92%, transparent 92%); padding: 0 4px; }
+  .ft { margin-top: 14px; font-size: 11.5px; color: #6b6659; text-align: center; }
+  .guardcard { display: flex; align-items: center; gap: 14px; width: min(420px, 100%); padding: 12px 14px 12px 12px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(10, 10, 12, 0.06); transform: rotate(-1.2deg); }
+  .g { position: relative; width: 86px; flex: none; padding: 4px 4px 12px; background: var(--film); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); transform: rotate(-4deg); }
+  .gi { overflow: hidden; aspect-ratio: 1.4; }
+  .gi img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; filter: blur(4px); }
+  .stamp { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-10deg); font: 700 11px var(--mono); letter-spacing: 0.1em; color: var(--coral-ink); border: 1.5px solid var(--coral-ink); border-radius: 4px; padding: 1px 4px; background: rgba(255, 253, 248, 0.75); }
+  .guardcard b { display: block; font-size: 15px; }
+  .guardcard p { font-size: 13.5px; color: var(--text-3); line-height: 1.45; }
 
-  .cmpwrap { border-radius: 22px; background: #141418; border: 1px solid #2c2c35; padding: 8px 8px 0; }
-  .cmpx { position: relative; display: grid; grid-template-columns: 1.3fr 1fr 1fr; }
-  .row-c { display: contents; }
-  .hl { position: absolute; top: 0; bottom: 0; left: 0; margin-left: calc(100% * 1.3 / 3.3); width: calc(100% / 3.3); border-radius: 16px; background: linear-gradient(180deg, rgba(212, 255, 63, 0.16), rgba(212, 255, 63, 0.06)); border: 1px solid rgba(212, 255, 63, 0.38); pointer-events: none; }
-  .c { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 14px; border-top: 1px solid #2a2a33; font-size: 14.5px; }
-  .h { min-height: 44px; border-top: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
-  .lab { color: #E6E6EC; }
-  .us { color: #fff; font-weight: 600; }
-  .us :global(.ic) { width: 17px; height: 17px; stroke: var(--beam); stroke-width: 2.8; }
-  .them { color: #A6A6B3; }
-  .them :global(.ic) { width: 15px; height: 15px; stroke: #6f6f7c; stroke-width: 2.4; }
-  .h.us { color: var(--beam); }
-  .foot { border-top: 1px solid #2a2a33; padding: 10px 14px 12px; font-size: 12.5px; color: #8a8a97; }
-
-  @media (max-width: 980px) {
-    .pv { grid-template-columns: minmax(0, 1fr); padding: 32px 22px; gap: 28px; border-radius: 28px; }
-  }
-  @media (max-width: 640px) {
-    .cmpx { grid-template-columns: 1.15fr 1fr 1fr; }
-    .hl { margin-left: calc(100% * 1.15 / 3.15); width: calc(100% / 3.15); }
-    .c { padding: 8px 10px; font-size: 13.5px; }
-    .us :global(.ic), .them :global(.ic) { display: none; }
-  }
+  @media (max-width: 980px) { .pv { grid-template-columns: minmax(0, 1fr); padding: 40px 22px; gap: 44px; border-radius: 30px; } }
+  @media (prefers-reduced-motion: reduce) { .slip { transition: none; } }
 </style>
+
+<script>
+  // The card number masks itself once it's in view, the way Shotlight masks it before naming.
+  const el = document.querySelector<HTMLElement>('[data-redact]');
+  if (el) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      setTimeout(() => { el.textContent = '•••• •••• •••• ••••'; }, reduce ? 0 : 700);
+    }, { threshold: 1 });
+    io.observe(el);
+  }
+</script>

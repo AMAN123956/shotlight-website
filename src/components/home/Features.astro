@@ -1,52 +1,465 @@
 ---
-import Icon from '../Icon.astro';
+// Features as three chapters: Named → Found → Tidy. Each list drives a small live stage next to it. Every state is
+// in the HTML (the script only switches which one shows), so it reads fine without JavaScript and for search engines.
+// Names shown here are what the app gives these made-up screenshots (`--explain`); keep them true to the app.
+const img = (n: string) => `/home/${n}.webp`;
+
+const named = [
+  { key: 'shot', icon: 'sparkle', tag: 'Notch', title: 'Every new screenshot', body: 'Read with Apple Vision, named by Apple Intelligence, on your Mac. Edit <kbd class="key">⌥⌘E</kbd> or Undo <kbd class="key">⌥⌘Z</kbd> while it shows.',
+    img: 'flight', name: 'Flight to Goa', old: '<s>Screenshot 9.41.07</s> → <b>Travel</b>', from: '⇧⌘4', tab: 'Screenshot' },
+  { key: 'pdf', icon: 'receipt', tag: 'New', title: 'PDFs, scans and receipts', body: 'Sender, kind and amount go in the name: Northwind Studio invoice – $6,000.',
+    img: 'invoice', name: 'Northwind Studio invoice – $6,000', old: '<s>NW-2093.pdf</s> → <b>Receipts</b>', from: 'Downloads/NW-2093.pdf', tab: 'PDF invoice' },
+  { key: 'img', icon: 'files', tag: 'New', title: 'Names that say nothing', body: 'IMG_4471, Untitled-3, image (2), scan0004. Turn on Downloads or Pictures and AirDrops get named as they land.',
+    img: 'recipe', name: 'Chickpea and spinach curry recipe', old: '<s>IMG_4471.jpeg</s> · from AirDrop', from: 'AirDrop · IMG_4471.jpeg', tab: 'IMG_4471' },
+  { key: 'drop', icon: 'drop', tag: 'New', title: 'Drop to rename', body: 'Drag files to the notch or the Library, or right-click in Finder › Name with Shotlight. You see the new names before anything changes.',
+    img: 'meeting', name: 'Onboarding redesign review notes', old: '<s>Untitled-3.png</s> · dropped', from: 'Untitled-3.png', tab: 'Dropped file' },
+  { key: 'why', icon: 'q', tag: 'New', title: 'Why this name? And “not sure”', body: 'See what it read and which heading it used. Too little text? It keeps the old name and saves ideas for you to pick.',
+    img: 'docs', name: 'Getting started docs', old: 'Why: the heading “Getting started”', from: 'Why this name?' },
+  { key: 'learn', icon: 'star', tag: '', title: 'Learns your style', body: 'Fix a name the same way a few times and it asks once whether to always do it that way.',
+    img: 'chat', name: 'Launch planning chat', old: 'You usually drop “Slack”. <b>Always?</b>', from: 'Learns from your edits' },
+];
+const found = [
+  { key: 'goa', icon: 'search', title: 'The words inside', body: 'Filters for Receipts, Code and errors, Recordings and Sensitive. <kbd class="key">Space</kbd> to preview, <kbd class="key">⌘E</kbd> to rename.',
+    rows: [['flight', 'Flight to <mark>Goa</mark>.png', 'Safari · Fri · text: Bengaluru → <mark>Goa</mark> (GOX)'], ['chat', 'Launch planning chat.png', 'Slack · Tue · “…after <mark>Goa</mark>, let’s ship”'], ['budget', 'Trip budget sheet.png', 'Numbers · Nov · <mark>Goa</mark> flights ₹8,400']],
+    pv: 'flight', hit: [46, 26, 16, 14], says: 'Seat 14C · Bengaluru (BLR) → <mark>Goa</mark> (GOX) · Fri 4 Dec, 07:15' },
+  { key: 'budget', icon: 'mic', title: 'Recordings by what was said', body: 'Transcripts are made on your Mac. Move across a recording to scrub through it.',
+    rows: [['meeting', 'Design review call.mov', 'Recording · 0:42 · said: “…the <mark>budget</mark> for onboarding…”'], ['budget', 'Trip <mark>budget</mark> sheet.png', 'Numbers · Nov · <mark>Budget</mark> total'], ['docs', 'Pricing docs page.png', 'Safari · Oct · team <mark>budget</mark> tiers']],
+    pv: 'meeting', hit: null, says: '<b class="tc">0:16</b> “…keep the <mark>budget</mark> for onboarding at two sprints.” Found by what was said, not what was on screen.' },
+  { key: 'halcyon', icon: 'spot', title: 'In Spotlight and Finder too', body: 'Captures show up in ⌘Space, with Finder tags if you want them. Secrets never do.',
+    rows: [['invoice', 'Northwind Studio invoice.png', 'Receipts · Nov 12 · text: Invoice for <mark>Halcyon</mark> Labs'], ['receipt', 'Blue Bottle Hardware receipt.png', 'Receipts · Nov 14'], ['error', 'Cart error reading price.png', 'Chrome · Code and errors']],
+    pv: 'invoice', hit: [42, 27, 41, 13], says: 'Invoice for <mark>Halcyon</mark> Labs · Issued 12 November 2026', spot: true },
+];
+const tidy = [
+  { key: 'tidy', icon: 'sparkle', title: 'Tidy Up years of old ones', body: 'Read and rename hundreds at once. Review the list, press <kbd class="key">⌘↩</kbd>, and Undo all with <kbd class="key">⌘Z</kbd>.',
+    ribbon: '<span class="hand">6 old screenshots read</span><span class="rb">Rename 6 <kbd class="key">⌘↩</kbd></span><span class="mut">Undo all <kbd class="key key-d">⌘Z</kbd></span>' },
+  { key: 'rule', icon: 'rule', title: 'Rules that file for you', body: '“When text mentions invoice, move to Receipts.” Written as a sentence, applied to new captures and, if you ask, old ones.',
+    ribbon: '<span>When text mentions <b class="hand">invoice, receipt</b> → <b class="hand">Receipts</b></span><span class="rb">Apply to 2</span>' },
+  { key: 'dup', icon: 'dup', title: 'Duplicates and retakes', body: 'Four takes of the same thing? Keep the sharpest one and send the rest to the Trash in one key.',
+    ribbon: '<span class="hand">4 takes of one error</span><span class="rb">Keep best, trash 3 <kbd class="key">⌫</kbd></span>' },
+  { key: 'guard', icon: 'lock', title: 'Guard for secrets', body: 'Keys and one-time codes are blurred, kept out of names and search, and can go to the Trash after a few days.',
+    ribbon: '<span>Looks like an <b class="hand">API key</b> · blurred, out of search</span><span class="rb">Trash in 3 days</span>' },
+];
+const desk = [
+  { img: 'invoice', name: 'Northwind Studio invoice', file: 'Receipts/Northwind Studio invoice.png', rot: -2, g: 'tidy rule' },
+  { img: 'flight', name: 'Flight to Goa', file: 'Flight to Goa.png', rot: 1.5, g: 'tidy' },
+  { img: 'secret', name: 'Kept private', file: 'API key · hidden from search', rot: -1, g: 'guard', secret: true },
+  { img: 'error', name: 'Cart error reading price', file: '4 takes · keep the sharpest', rot: 2, g: 'dup', stack: 4 },
+  { img: 'receipt', name: 'Blue Bottle Hardware receipt', file: 'Receipts/Blue Bottle Hardware….png', rot: -1.5, g: 'tidy rule' },
+  { img: 'recipe', name: 'Chickpea spinach curry', file: 'Chickpea spinach curry.png', rot: 1, g: 'tidy' },
+];
+const icons: Record<string, string> = {
+  sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  files: '<path d="M8 3h7l4 4v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4M9.5 12.5h6M9.5 16h4"/>',
+  drop: '<path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  q: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5h.01"/>',
+  star: '<path d="M12 3l2.2 5.2L20 9l-4.4 3.8L17 19l-5-3.1L7 19l1.4-6.2L4 9l5.8-.8z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  spot: '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 20 20M7.5 10h5"/>',
+  rule: '<path d="M4 6h10M4 12h16M4 18h7"/><circle cx="18" cy="6" r="2"/><circle cx="15" cy="18" r="2"/>',
+  dup: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+};
+const snap = '<path d="M12 34V22h12M88 34V22H76" fill="none" stroke="#D4FF3F" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="34" width="66" height="84" rx="19" fill="#fff"/><ellipse cx="38.5" cy="61" rx="7" ry="9.2" fill="#0A0A0C"/><ellipse cx="61.5" cy="61" rx="7" ry="9.2" fill="#0A0A0C"/><circle cx="40.8" cy="57.2" r="2.8" fill="#fff"/><circle cx="63.8" cy="57.2" r="2.8" fill="#fff"/><ellipse cx="28" cy="75" rx="5.6" ry="3.2" fill="#FF8FA3" opacity=".6"/><ellipse cx="72" cy="75" rx="5.6" ry="3.2" fill="#FF8FA3" opacity=".6"/>';
+const Ic = (n: string) => `<svg class="fic" viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg>`;
 ---
 <section id="features" class="sec wrap" data-section="features">
   <div class="sec-head">
     <span class="pill">Features</span>
-    <h2 class="h2">Everything your screenshots need, <span class="serif">and nothing</span> they don't.</h2>
-    <p class="lead">Take a screenshot like always. Shotlight does the boring part and stays out of the way until you press a key.</p>
+    <h2 class="h2">Snap reads it.<br /><span class="serif">Then writes its name.</span></h2>
+    <p class="lead">Take a screenshot like always. Shotlight names it, finds it and keeps the pile tidy, and every step can be undone.</p>
   </div>
-  <div class="bento">
-    <article class="card c7">
-      <div class="viz"><span class="old">Screenshot 2026-11-12 at 9.41.07 PM.png</span><Icon name="arrow-down" class="ic muted" /><span class="new">Stripe invoice March 2026.png</span></div>
-      <div><h3>Named the moment you take it</h3><p>Shotlight reads the screenshot on your Mac and gives it a clear name. A small pill confirms it, with Edit and Undo. The original name is kept, so nothing is lost.</p></div>
-    </article>
-    <article class="card c5">
-      <div class="viz">
-        <div class="field"><Icon name="search" class="ic muted" />wifi password<span class="key" style="margin-left:auto">⌥ Space</span></div>
-        <div class="hit"><span class="g-e"></span>Router settings page.png</div>
+
+  <!-- 1 · Named -->
+  <div class="chapter" data-chapter="named">
+    <div class="copy">
+      <span class="ch-eye"><b>1</b>Named</span>
+      <h3>A clear name, <span class="serif">right at the notch.</span></h3>
+      <p class="intro">Snap's eyes look across while it reads. Then the notch opens for a moment with the new name, the old one crossed out, and Edit or Undo a key away.</p>
+      <ul class="feats">
+        {named.map((f, i) => (
+          <li class:list={['feat', { on: i === 0 }]} tabindex="0" data-k={f.key}>
+            <span class="fi" set:html={Ic(f.icon)}></span>
+            <b>{f.title} {f.tag && <span class="new">{f.tag}</span>}</b>
+            <p set:html={f.body}></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="stage s-notch" aria-hidden="true">
+      <div class="menubar"><span class="apple"></span><b>Safari</b><span>File</span><span>Edit</span><span>View</span>
+        <span class="r"><span class="eyes"><i></i><i></i></span><span>9:41</span></span></div>
+      <div class="notch" data-s="idle">
+        <span class="ear l"><svg viewBox="0 0 100 100" set:html={snap}></svg></span>
+        <span class="ear r"><span class="dots"><i></i><i></i><i></i></span><span class="named">✓ Named</span></span>
+        <div class="nrow">
+          <div class="nth"><img data-n="img" src={img('flight')} alt="" width="96" height="60" /></div>
+          <div class="ntxt"><div class="nname" data-n="name">Flight to Goa</div><div class="nold" data-n="old" set:html={named[0].old}></div></div>
+          <div class="nacts"><span><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>⌥⌘E</span><span><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>⌥⌘Z</span></div>
+        </div>
+        <div class="timer"><i></i></div>
       </div>
-      <div><h3>Found by the words inside</h3><p>Press ⌥Space and type what you remember. Text in the image, the app, the site and the date are all searchable.</p></div>
-    </article>
-    <article class="card c5">
-      <div class="viz">
-        <div class="blurbox"><div class="blurlines"><i style="width:80%"></i><i style="width:55%"></i><i style="width:68%"></i></div></div>
-        <div class="guard"><Icon name="lock" class="ic ic-sm" />Looks like an API key<span class="l"><span>Show once</span><span>Trash</span></span></div>
+      <div class="src"><div class="bar"><i></i><i></i><i></i></div><img data-n="src" src={img('flight')} alt="" width="960" height="600" /><span class="from" data-n="from">⇧⌘4</span><div class="flash"></div></div>
+      <div class="files">
+        <div class="dfile"><img src={img('receipt')} alt="" width="74" height="46" loading="lazy" /><span>Blue Bottle Hardware receipt</span></div>
+        <div class="dfile"><img src={img('chat')} alt="" width="74" height="46" loading="lazy" /><span>Launch planning chat</span></div>
+        <div class="dfile fresh"><img data-n="fileimg" src={img('flight')} alt="" width="74" height="46" /><span data-n="file">Flight to Goa</span></div>
       </div>
-      <div><h3>Guard keeps secrets out</h3><p>Keys, card numbers and one-time codes are blurred, hidden from search and kept out of the file name. Move them to the Trash after a few days if you like.</p></div>
-    </article>
-    <article class="card c7">
-      <div class="viz"><div class="sent"><span>When text mentions</span><span class="slot">receipt, invoice</span><span>move to</span><span class="slot">Receipts</span><span>and tag</span><span class="slot beam">Receipt</span></div><p class="small muted">3 screenshots match today. Apply to these…</p></div>
-      <div><h3>Rules that file for you</h3><p>Write a rule as a sentence. New captures are filed, tagged or sent to the Trash after N days, and any rule can be put back with one key.</p></div>
-    </article>
-    <article class="card c6">
-      <div class="viz"><div class="tidy">
-        <div class="r"><span class="cb"><Icon name="check" /></span>Screenshot 2025-03-02 at 4.12.50 PM.png → Notion roadmap Q2.png</div>
-        <div class="r"><span class="cb"><Icon name="check" /></span>Screenshot 2025-03-02 at 4.14.01 PM.png → Flight Delhi to Berlin.png</div>
-        <div class="row" style="gap:10px;margin-top:4px"><span class="btn btn-beam btn-sm" aria-hidden="true">Rename 214 <span class="key" style="height:22px;min-width:22px">⌘↩</span></span><span class="small muted">Undo all <span class="key" style="height:22px;min-width:22px">⌘Z</span></span></div>
-      </div></div>
-      <div><h3>Tidy Up the backlog</h3><p>Rename hundreds of old screenshots in one go. Review the list, uncheck what you want to keep, and undo the whole batch if you change your mind.</p></div>
-    </article>
-    <article class="card c6">
-      <div class="viz"><div class="frames"><i class="g-a"></i><i class="g-b"></i><i class="g-c"></i><i class="g-e"></i></div><div class="bar"><b></b></div><p class="small" style="color:var(--text-2)">0:16 “…then the total changes after the coupon…”</p></div>
-      <div><h3>Recordings, too</h3><p>Screen recordings get names from four frames and a transcript made on your Mac. Move across a card to scrub, and search what was said.</p></div>
-    </article>
+      <div class="tabs">
+        {named.filter((f) => f.tab).map((f, i) => <button type="button" class:list={['tab', { on: i === 0 }]} data-k={f.key} tabindex="-1">{f.tab}</button>)}
+      </div>
+      <script is:inline type="application/json" data-demos set:html={JSON.stringify(Object.fromEntries(named.map((f) => [f.key, { img: img(f.img), name: f.name, old: f.old, from: f.from }])))}></script>
+    </div>
+  </div>
+
+  <!-- 2 · Found -->
+  <div class="chapter flip" data-chapter="found">
+    <div class="copy">
+      <span class="ch-eye"><b>2</b>Found</span>
+      <h3>Press ⌥Space. <span class="serif">Type what you remember.</span></h3>
+      <p class="intro">Search opens out of the notch. Every word inside every screenshot, the app, the site and the date are searchable, and the match lights up inside the picture.</p>
+      <ul class="feats">
+        {found.map((f, i) => (
+          <li class:list={['feat', { on: i === 0 }]} tabindex="0" data-k={f.key}>
+            <span class="fi" set:html={Ic(f.icon)}></span><b>{f.title}</b><p set:html={f.body}></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="stage s-search" aria-hidden="true">
+      <div class="sw">
+        <div class="sw-ears"><svg viewBox="0 0 100 100" set:html={snap}></svg><span>⌥Space</span></div>
+        <div class="sw-in"><svg class="fic" viewBox="0 0 24 24" set:html={icons.search}></svg><span class="q"></span><span class="caret"></span></div>
+        <div class="sw-chips"><span class="on">All</span><span>Receipts</span><span>Code and errors</span><span>Recordings</span><span>Sensitive</span></div>
+        {found.map((f, i) => (
+          <div class:list={['sw-body', { on: i === 0 }]} data-k={f.key}>
+            <div class="rows">
+              {f.rows.map(([im, n, m], j) => (
+                <div class:list={['sr', { sel: j === 0 }]}>
+                  <img src={img(im)} alt="" width="46" height="29" loading="lazy" />
+                  <div class="min"><div class="nm" set:html={n}></div><div class="mt" set:html={m}></div></div>
+                  <kbd class="key key-d">⌘{j + 1}</kbd>
+                </div>
+              ))}
+            </div>
+            <div class="prev">
+              <div class="pvw"><img src={img(f.pv)} alt="" width="960" height="600" loading="lazy" />{f.hit && <span class="hit" style={`left:${f.hit[0]}%;top:${f.hit[1]}%;width:${f.hit[2]}%;height:${f.hit[3]}%`}></span>}</div>
+              <div class="says" set:html={f.says}></div>
+            </div>
+          </div>
+        ))}
+        <div class="sw-foot"><span><kbd class="key key-d">↩</kbd>Open</span><span><kbd class="key key-d">Space</kbd>Preview</span><span><kbd class="key key-d">⌘E</kbd>Rename</span><span class="r">On this Mac</span></div>
+      </div>
+      <div class="spot"><img src={img('invoice')} alt="" width="38" height="24" loading="lazy" /><div><b>Northwind Studio invoice.png</b><small>Receipts · tagged Receipt</small></div><span class="tg"><i></i><i></i></span></div>
+    </div>
+  </div>
+
+  <!-- 3 · Tidy -->
+  <div class="chapter" data-chapter="tidy">
+    <div class="copy">
+      <span class="ch-eye"><b>3</b>Tidy</span>
+      <h3>Your pile, <span class="serif">sorted without you.</span></h3>
+      <p class="intro">The Library lays every capture out like snapshots on a desk. Point at a feature to see what it does there.</p>
+      <ul class="feats">
+        {tidy.map((f, i) => (
+          <li class:list={['feat', { on: i === 0 }]} tabindex="0" data-k={f.key}>
+            <span class="fi" set:html={Ic(f.icon)}></span><b>{f.title}</b><p set:html={f.body}></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="stage s-desk" aria-hidden="true">
+      <div class="desk-head"><span class="hand">This week</span><span class="cnt">9 captures</span><kbd class="key">⌘F</kbd></div>
+      <div class="grid">
+        {desk.map((d) => (
+          <div class="sn" style={`--rot:${d.rot}deg`} data-g={d.g}>
+            <div class:list={['ph', { blur: d.secret }]}><img src={img(d.img)} alt="" width="960" height="600" loading="lazy" /></div>
+            {d.secret && <span class="stamp">PRIVATE</span>}
+            {d.stack && <span class="stack">×{d.stack}</span>}
+            <div class="cap"><b>{d.name}</b><small>{d.file}</small></div>
+          </div>
+        ))}
+      </div>
+      {tidy.map((f, i) => <div class:list={['ribbon', { on: i === 0 }]} data-k={f.key} set:html={f.ribbon}></div>)}
+    </div>
   </div>
 </section>
 
 <style>
-  .field { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line-strong); border-radius: 14px; height: 48px; padding: 0 14px; font-size: 16px; }
-  .hit { display: flex; align-items: center; gap: 10px; font: 500 13px var(--mono); }
-  .hit span { width: 44px; height: 32px; border-radius: 7px; flex: none; }
+  .chapter { display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); gap: 56px; align-items: center; margin-top: 88px; }
+  .chapter:first-of-type { margin-top: 0; }
+  .chapter.flip { grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr); }
+  .chapter.flip .copy { order: 2; }
+  .ch-eye { display: inline-flex; align-items: center; gap: 10px; font: 600 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+  .ch-eye b { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: var(--ink); color: var(--beam); font-size: 12px; }
+  .copy h3 { margin-top: 16px; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; text-wrap: balance; }
+  .intro { margin-top: 14px; font-size: 17px; color: var(--text-2); max-width: 470px; }
+  .feats { list-style: none; padding: 0; margin: 26px 0 0; display: flex; flex-direction: column; gap: 2px; }
+  .feat { display: grid; grid-template-columns: 36px 1fr; gap: 4px 14px; padding: 13px 14px; border-radius: 16px; cursor: pointer; transition: background-color 250ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 250ms; }
+  .feat:hover, .feat:focus-visible { background: rgba(255, 255, 255, 0.75); outline: none; }
+  .feat:focus-visible { box-shadow: 0 0 0 2px var(--ink); }
+  .feat.on { background: #fff; box-shadow: 0 1px 0 var(--line), 0 10px 26px rgba(10, 10, 12, 0.06); }
+  .fi { grid-row: span 2; width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: var(--surface-2); transition: background-color 250ms, transform 350ms cubic-bezier(0.3, 1.32, 0.5, 1); }
+  .feat.on .fi { background: var(--beam); transform: rotate(-6deg); }
+  .fi :global(.fic), .fic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .feat b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .feat p { font-size: 14.5px; color: var(--text-3); line-height: 1.5; }
+  .feat :global(.key) { height: 22px; min-width: 22px; font-size: 11.5px; }
+  .new { font: 600 11px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; background: var(--ink); color: var(--beam); }
+
+  .stage { position: relative; aspect-ratio: 1.18; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 70px rgba(30, 20, 80, 0.16), 0 0 0 1px rgba(10, 10, 12, 0.06); }
+
+  /* 1 · the notch */
+  .s-notch { background: radial-gradient(120% 90% at 20% 0%, #C9D7FF 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, #FFD7C2 0%, transparent 60%), linear-gradient(160deg, #B8B4F5, #8E86E8 55%, #F2B6A8); }
+  .menubar { position: absolute; inset: 0 0 auto; height: 30px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: rgba(255, 255, 255, 0.3); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font: 400 12.5px var(--keys); color: rgba(10, 10, 12, 0.85); }
+  .menubar b { font-weight: 600; }
+  .menubar .r { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+  .eyes { display: inline-flex; gap: 2.5px; padding: 3px 4px; border: 1.6px solid currentColor; border-radius: 5px; }
+  .eyes i { width: 3.5px; height: 5px; border-radius: 2px; background: currentColor; }
+  .s-notch.reading .eyes i { animation: look 0.9s ease-in-out infinite alternate; }
+  @keyframes look { to { transform: translateX(1.5px); } }
+  .notch { --w: 150px; --h: 30px; --r: 11px; position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 5; width: var(--w); height: var(--h); background: #000; color: #fff; border-radius: 0 0 var(--r) var(--r); transition: width 480ms cubic-bezier(0.3, 1.32, 0.5, 1), height 480ms cubic-bezier(0.3, 1.32, 0.5, 1), border-radius 480ms cubic-bezier(0.3, 1.32, 0.5, 1), box-shadow 300ms; }
+  .notch::before, .notch::after { content: ''; position: absolute; top: 0; width: 10px; height: 10px; }
+  .notch::before { left: -10px; background: radial-gradient(circle at 0 100%, transparent 9.5px, #000 10px); }
+  .notch::after { right: -10px; background: radial-gradient(circle at 100% 100%, transparent 9.5px, #000 10px); }
+  .notch[data-s='reading'] { --w: 226px; }
+  .notch[data-s='named'] { --w: min(440px, 88%); --h: 104px; --r: 26px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28); }
+  .ear { position: absolute; top: 6px; opacity: 0; transition: opacity 200ms; }
+  .ear.l { left: 12px; } .ear.l svg { width: 22px; height: 20px; }
+  .ear.r { right: 14px; height: 18px; display: flex; align-items: center; }
+  .notch:not([data-s='idle']) .ear { opacity: 1; transition-delay: 120ms; }
+  .dots { display: flex; gap: 4px; } .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--beam); animation: dot 1s infinite; }
+  .dots i:nth-child(2) { animation-delay: 0.15s; } .dots i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes dot { 50% { opacity: 0.25; } }
+  .named { display: none; font: 600 12px var(--sans); color: var(--beam); }
+  .notch[data-s='named'] .dots { display: none; } .notch[data-s='named'] .named { display: inline; }
+  .nrow { position: absolute; left: 14px; right: 14px; top: 36px; display: flex; align-items: center; gap: 12px; opacity: 0; transform: translateY(-6px); transition: opacity 200ms, transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .notch[data-s='named'] .nrow { opacity: 1; transform: none; transition-delay: 220ms; }
+  .nth { width: 54px; flex: none; padding: 3px 3px 10px; background: var(--film); border-radius: 3px; transform: rotate(-4deg); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+  .nth img { display: block; width: 100%; height: auto; aspect-ratio: 1.6; object-fit: cover; }
+  .notch[data-s='named'] .nth img { animation: develop 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both 250ms; }
+  @keyframes develop { 0% { filter: blur(4px) sepia(1) brightness(1.7) contrast(0.5); opacity: 0.4; } 100% { filter: none; opacity: 1; } }
+  .ntxt { min-width: 0; flex: 1; }
+  .nname { font: 700 16.5px/1.25 var(--hand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; clip-path: inset(-4px 100% -4px 0); }
+  .notch[data-s='named'] .nname { animation: write 0.9s steps(22, end) both 450ms; }
+  @keyframes write { to { clip-path: inset(-4px 0 -4px 0); } }
+  .nold { margin-top: 3px; font: 400 11.5px var(--mono); color: #9a9aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nold :global(b) { color: #d8d8de; font-weight: 500; }
+  .nacts { display: flex; gap: 6px; }
+  .nacts span { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-radius: 999px; background: #1e1e24; font: 600 11px var(--keys); color: #d8d8de; }
+  .nacts svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .timer { position: absolute; left: 28px; right: 28px; bottom: 9px; height: 2px; border-radius: 2px; background: #2a2a33; overflow: hidden; opacity: 0; }
+  .timer i { display: block; height: 100%; background: var(--beam); transform-origin: left; }
+  .notch[data-s='named'] .timer { opacity: 1; }
+  .notch[data-s='named'] .timer i { animation: timer 3.2s linear both 400ms; }
+  .notch:hover .timer i { animation-play-state: paused; }
+  @keyframes timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  .src { position: absolute; left: 6%; top: 15%; width: 58%; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 20px 50px rgba(20, 10, 60, 0.3); transition: transform 300ms cubic-bezier(0.3, 1.32, 0.5, 1); }
+  .src.snap { transform: scale(0.97); }
+  .src .bar { height: 22px; background: #ECEAF0; display: flex; align-items: center; gap: 5px; padding: 0 9px; }
+  .src .bar i { width: 8px; height: 8px; border-radius: 50%; background: #d2d0d8; }
+  .src img { display: block; width: 100%; height: auto; }
+  .from { position: absolute; right: 10px; bottom: 10px; font: 500 11px var(--mono); background: rgba(10, 10, 12, 0.75); color: #fff; padding: 3px 8px; border-radius: 6px; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .src.snap .flash { animation: flash 450ms ease-out; }
+  @keyframes flash { 15% { opacity: 0.75; } 100% { opacity: 0; } }
+  .files { position: absolute; right: 4%; top: 15%; display: flex; flex-direction: column; gap: 14px; width: 26%; }
+  .dfile { text-align: center; font: 500 11px/1.25 var(--keys); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+  .dfile img { display: block; width: 74px; height: 46px; object-fit: cover; object-position: top left; margin: 0 auto 5px; border-radius: 3px; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25); }
+  .dfile span { display: inline-block; padding: 1px 5px; border-radius: 4px; }
+  .dfile.fresh { opacity: 0; transform: scale(0.8); transition: opacity 250ms, transform 450ms cubic-bezier(0.3, 1.32, 0.5, 1); }
+  .dfile.fresh.in { opacity: 1; transform: none; }
+  .dfile.fresh img { outline: 3px solid var(--beam); outline-offset: 1px; }
+  .dfile.fresh span { background: #2E6BE6; text-shadow: none; }
+  .tabs { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(20, 10, 60, 0.15); z-index: 6; }
+  .tab { height: 32px; padding: 0 13px; border-radius: 999px; border: 0; background: transparent; font: 500 13px var(--sans); color: var(--text-2); cursor: pointer; white-space: nowrap; transition: background-color 200ms, color 200ms; }
+  .tab:hover { color: var(--ink); }
+  .tab.on { background: var(--ink); color: #fff; }
+
+  /* 2 · search */
+  .s-search { background: radial-gradient(100% 80% at 0% 0%, rgba(232, 255, 138, 0.33), transparent 55%), linear-gradient(160deg, #2A2A36, #121216); }
+  .sw { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 90%; background: rgba(20, 20, 24, 0.96); border: 1px solid #2c2c35; border-top: 0; border-radius: 0 0 22px 22px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45); color: var(--app-text); overflow: hidden; }
+  .sw-ears { height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: #000; font: 600 11px var(--keys); color: #9a9aa6; }
+  .sw-ears svg { width: 18px; height: 16px; }
+  .sw-in { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-bottom: 1px solid #26262e; font-size: 18px; }
+  .sw-in .fic { color: #8b8b96; }
+  .caret { display: inline-block; width: 2px; height: 20px; background: var(--beam); margin-left: -8px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .sw-chips { display: flex; gap: 6px; padding: 10px 14px 4px; flex-wrap: wrap; }
+  .sw-chips span { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid #33333d; font-size: 12px; color: #b9b9c4; display: inline-flex; align-items: center; }
+  .sw-chips span.on { background: var(--beam); border-color: var(--beam); color: var(--ink); font-weight: 600; }
+  .sw-body { display: none; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .sw-body.on { display: grid; }
+  .rows { padding: 6px 8px 10px; }
+  .sr { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; border: 1px solid transparent; opacity: 0; transform: translateY(6px); transition: opacity 250ms, transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sw-body.shown .sr { opacity: 1; transform: none; }
+  .sw-body.shown .sr:nth-child(2) { transition-delay: 80ms; } .sw-body.shown .sr:nth-child(3) { transition-delay: 160ms; }
+  .sr.sel { background: #1f1f26; border-color: rgba(212, 255, 63, 0.5); }
+  .sr img { width: 46px; height: 29px; object-fit: cover; object-position: top left; border-radius: 5px; flex: none; }
+  .min { min-width: 0; flex: 1; }
+  .nm { font: 500 12.5px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mt { font-size: 11px; color: #9a9aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sr :global(mark), .says :global(mark) { background: rgba(212, 255, 63, 0.28); color: #fff; border-radius: 3px; padding: 0 2px; }
+  .sr .key { height: 20px; min-width: 20px; font-size: 11px; padding: 0 5px; }
+  .prev { border-left: 1px solid #26262e; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .pvw { position: relative; aspect-ratio: 1.6; overflow: hidden; border-radius: 10px; background: #fff; }
+  .pvw img { display: block; width: 200%; max-width: none; height: auto; }
+  .hit { position: absolute; border: 2px solid var(--beam); border-radius: 4px; background: rgba(212, 255, 63, 0.22); opacity: 0; transform: scale(1.3); transition: opacity 300ms 350ms, transform 400ms cubic-bezier(0.3, 1.32, 0.5, 1) 350ms; }
+  .sw-body.shown .hit { opacity: 1; transform: none; }
+  .says { font-size: 12px; color: #b9b9c4; line-height: 1.45; }
+  .says :global(.tc) { color: var(--beam); font-weight: 600; }
+  .sw-foot { display: flex; gap: 14px; align-items: center; padding: 10px 16px; border-top: 1px solid #26262e; font-size: 11.5px; color: #9a9aa6; }
+  .sw-foot span { display: flex; gap: 6px; align-items: center; }
+  .sw-foot .r { margin-left: auto; }
+  .sw-foot .key { height: 20px; min-width: 20px; font-size: 11px; padding: 0 5px; }
+  .spot { position: absolute; left: 50%; bottom: 22px; transform: translate(-50%, 16px); width: 70%; padding: 10px 14px; border-radius: 16px; background: rgba(240, 240, 245, 0.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 13px; opacity: 0; transition: opacity 350ms, transform 450ms cubic-bezier(0.3, 1.32, 0.5, 1); }
+  .s-search.spot-on .spot { opacity: 1; transform: translate(-50%, 0); transition-delay: 600ms; }
+  .spot img { width: 38px; height: 24px; border-radius: 4px; object-fit: cover; object-position: top left; }
+  .spot small { display: block; font-size: 11.5px; color: #555; }
+  .tg { margin-left: auto; display: flex; gap: 4px; } .tg i { width: 10px; height: 10px; border-radius: 50%; background: #34C759; } .tg i + i { background: #2E6BE6; }
+
+  /* 3 · the desk */
+  .s-desk { background: radial-gradient(80% 70% at 85% 10%, var(--beam-tint), transparent 60%), linear-gradient(180deg, #EFEBE0, #E5E0D2); }
+  .desk-head { position: absolute; left: 24px; right: 24px; top: 18px; display: flex; align-items: center; gap: 10px; }
+  .desk-head .hand { font: 700 22px var(--hand); }
+  .cnt { font: 500 12px var(--mono); color: var(--text-3); margin-right: auto; }
+  .grid { position: absolute; left: 24px; right: 24px; top: 68px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 16px; }
+  .sn { position: relative; padding: 7px 7px 0; background: var(--film); border-radius: 4px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06), 0 8px 18px rgba(60, 50, 20, 0.16); transform: rotate(var(--rot)); outline: 3px solid transparent; outline-offset: 2px; transition: transform 450ms cubic-bezier(0.3, 1.32, 0.5, 1), box-shadow 300ms, outline-color 200ms, opacity 300ms, filter 300ms; }
+  .sn::before { content: ''; position: absolute; top: -8px; left: 50%; width: 44px; height: 16px; transform: translateX(-50%) rotate(-3deg); background: var(--tape); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+  .ph { overflow: hidden; aspect-ratio: 1.45; }
+  .ph img { display: block; width: 160%; max-width: none; height: auto; }
+  .ph.blur img { filter: blur(6px); }
+  .cap { padding: 6px 2px 8px; }
+  .cap b { display: block; font: 700 13.5px/1.2 var(--hand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cap small { display: block; font: 400 11px var(--mono); color: #6b6659; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sn:hover { transform: rotate(0deg) translateY(-4px) scale(1.03); box-shadow: 0 18px 32px rgba(60, 50, 20, 0.22); z-index: 2; }
+  .sn.hl { outline-color: var(--beam); transform: rotate(0deg) translateY(-4px) scale(1.04); z-index: 2; }
+  .sn.dim { opacity: 0.4; filter: saturate(0.5); }
+  .stamp { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%) rotate(-10deg); font: 700 13px var(--mono); letter-spacing: 0.12em; color: var(--coral-ink); border: 2.5px solid var(--coral-ink); border-radius: 5px; padding: 2px 8px; background: rgba(255, 253, 248, 0.75); }
+  .stack { position: absolute; right: 8px; top: 8px; font: 600 11px var(--mono); background: var(--ink); color: var(--beam); border-radius: 999px; padding: 2px 7px; }
+  .ribbon { position: absolute; left: 24px; right: 24px; bottom: 20px; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: 16px; background: #141418; color: #fff; font-size: 13px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25); opacity: 0; transform: translateY(12px); transition: opacity 300ms, transform 450ms cubic-bezier(0.3, 1.32, 0.5, 1); z-index: 3; pointer-events: none; }
+  .ribbon.on { opacity: 1; transform: none; }
+  .ribbon :global(.hand) { font: 700 15px var(--hand); }
+  .ribbon :global(.rb) { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--beam); color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .ribbon :global(.mut) { color: #a6a6b3; white-space: nowrap; }
+  .ribbon :global(.key) { height: 20px; min-width: 20px; font-size: 11px; padding: 0 5px; }
+
+  @media (max-width: 980px) {
+    .chapter, .chapter.flip { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 72px; }
+    .chapter.flip .copy { order: 0; }
+  }
+  @media (max-width: 640px) {
+    .nacts { display: none; }
+    .files { display: none; }
+    .src { width: 78%; left: 11%; top: 22%; }
+    .tabs { left: 10px; right: 10px; transform: none; overflow-x: auto; }
+    .s-search { aspect-ratio: 0.95; }
+    .sw { width: 96%; }
+    .sw-body.on { grid-template-columns: minmax(0, 1fr); }
+    .prev { display: none; }
+    .s-desk { aspect-ratio: 0.9; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid .sn:nth-child(n + 5) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .notch, .nrow, .sr, .hit, .spot, .sn, .ribbon, .dfile.fresh, .src, .feat, .fi { transition: none !important; }
+    .nname, .nth img, .timer i, .dots i, .eyes i, .caret, .flash { animation: none !important; }
+    .nname { clip-path: none; }
+  }
 </style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+  const whenSeen = (el: Element, fn: (on: boolean) => void) =>
+    new IntersectionObserver(([e]) => fn(e.isIntersecting), { threshold: 0.35 }).observe(el);
+
+  // A feature list drives its stage: pointing, focusing or clicking an item picks it.
+  function bindList(ch: Element, pick: (key: string) => void) {
+    const items = [...ch.querySelectorAll<HTMLElement>('.feat')];
+    const choose = (el: HTMLElement) => {
+      if (el.classList.contains('on') && el.dataset.picked) return;
+      items.forEach((i) => { i.classList.toggle('on', i === el); delete i.dataset.picked; });
+      el.dataset.picked = '1';
+      pick(el.dataset.k!);
+    };
+    items.forEach((el) => {
+      el.addEventListener('mouseenter', () => choose(el));
+      el.addEventListener('focus', () => choose(el));
+      el.addEventListener('click', () => { delete el.dataset.picked; choose(el); });
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); delete el.dataset.picked; choose(el); } });
+    });
+    return (key: string) => { const el = items.find((i) => i.dataset.k === key); if (el) { delete el.dataset.picked; choose(el); } };
+  }
+
+  // 1 · Named: a capture → reading ears → the notch opens with the new name.
+  const named = document.querySelector('[data-chapter="named"]');
+  if (named) {
+    const stage = named.querySelector<HTMLElement>('.s-notch')!;
+    const notch = stage.querySelector<HTMLElement>('.notch')!;
+    const demos = JSON.parse(stage.querySelector('[data-demos]')!.textContent!) as Record<string, { img: string; name: string; old: string; from: string }>;
+    const n = (k: string) => stage.querySelector<HTMLElement>(`[data-n="${k}"]`)!;
+    const src = stage.querySelector<HTMLElement>('.src')!, newFile = stage.querySelector<HTMLElement>('.dfile.fresh')!;
+    let run = 0, current = 'shot', visible = false, loop: ReturnType<typeof setInterval> | undefined;
+    const restart = (el: HTMLElement) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; };
+    async function play(key: string) {
+      const my = ++run, d = demos[key];
+      current = key;
+      stage.querySelectorAll<HTMLElement>('.tab').forEach((t) => t.classList.toggle('on', t.dataset.k === key));
+      (n('src') as HTMLImageElement).src = d.img; n('from').textContent = d.from;
+      newFile.classList.remove('in'); notch.dataset.s = 'idle'; stage.classList.remove('reading');
+      await wait(450); if (my !== run) return;
+      src.classList.remove('snap'); void src.offsetWidth; src.classList.add('snap');
+      await wait(350); if (my !== run) return;
+      notch.dataset.s = 'reading'; stage.classList.add('reading');
+      await wait(1300); if (my !== run) return;
+      (n('img') as HTMLImageElement).src = d.img; n('name').textContent = d.name; n('old').innerHTML = d.old;
+      [n('img'), n('name'), notch.querySelector<HTMLElement>('.timer i')!].forEach(restart);
+      notch.dataset.s = 'named'; stage.classList.remove('reading');
+      (n('fileimg') as HTMLImageElement).src = d.img; n('file').textContent = d.name;
+      await wait(700); if (my !== run) return;
+      newFile.classList.add('in');
+      await wait(3000); if (my !== run) return;
+      if (!notch.matches(':hover')) notch.dataset.s = 'idle';
+    }
+    const pick = bindList(named, play);
+    stage.querySelectorAll<HTMLElement>('.tab').forEach((t) => t.addEventListener('click', () => pick(t.dataset.k!)));
+    whenSeen(stage, (on) => {
+      visible = on; clearInterval(loop);
+      if (on) { play(current); if (!reduce) loop = setInterval(() => visible && play(current), 7200); }
+    });
+  }
+
+  // 2 · Found: type the query, rows come in, the match lights up in the picture.
+  const found = document.querySelector('[data-chapter="found"]');
+  if (found) {
+    const stage = found.querySelector<HTMLElement>('.s-search')!;
+    const q = stage.querySelector<HTMLElement>('.q')!;
+    let run = 0, current = 'goa';
+    async function show(key: string) {
+      const my = ++run; current = key;
+      stage.classList.remove('spot-on');
+      stage.querySelectorAll<HTMLElement>('.sw-body').forEach((b) => { b.classList.toggle('on', b.dataset.k === key); b.classList.remove('shown'); });
+      q.textContent = '';
+      for (const ch of key) { await wait(110); if (my !== run) return; q.textContent += ch; }
+      await wait(60); if (my !== run) return;
+      stage.querySelector<HTMLElement>(`.sw-body[data-k="${key}"]`)!.classList.add('shown');
+      if (key === 'halcyon') stage.classList.add('spot-on');
+    }
+    bindList(found, show);
+    whenSeen(stage, (on) => { if (on) show(current); });
+  }
+
+  // 3 · Tidy: highlight what each feature touches on the desk.
+  const tidy = document.querySelector('[data-chapter="tidy"]');
+  if (tidy) {
+    const stage = tidy.querySelector<HTMLElement>('.s-desk')!;
+    const show = (key: string) => {
+      stage.querySelectorAll<HTMLElement>('.sn').forEach((s) => { const hit = s.dataset.g!.split(' ').includes(key); s.classList.toggle('hl', hit); s.classList.toggle('dim', !hit); });
+      stage.querySelectorAll<HTMLElement>('.ribbon').forEach((r) => r.classList.toggle('on', r.dataset.k === key));
+    };
+    bindList(tidy, show);
+    whenSeen(stage, (on) => { if (on) show(tidy.querySelector<HTMLElement>('.feat.on')!.dataset.k!); });
+  }
+</script>

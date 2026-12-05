@@ -1,8 +1,8 @@
 {
-  "version": "0.3.1",
-  "date": "2026-11-28",
-  "sizeMB": 3.7,
-  "sha256": "8ee0ccbfb027f95ca32603b0dcb3bee6b7ecbbe60f8ad15e7c53f7c1eaebf68b",
+  "version": "0.4.0",
+  "date": "2026-12-06",
+  "sizeMB": 4.7,
+  "sha256": "d35a823959e2c0c4aa51bb2ee2e4e6f4463a03ee722bfe73f02a8ce5cbb22841",
   "minMacOS": "15",
   "arch": "Apple silicon",
   "signed": false
