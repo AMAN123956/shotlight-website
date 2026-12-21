@@ -73,7 +73,7 @@ Each set is shown together, with a line such as "3 takes of the same thing · 30
 3. Press <kbd class="key">⌘</kbd> <kbd class="key">Return</kbd> to keep the marked ones and move the rest to the Trash.
 4. Changed your mind? Press <kbd class="key">⌘</kbd> <kbd class="key">Z</kbd>.
 
-If you are renaming a backlog of old screenshots with **Tidy Up**, it can also move exact copies to the Trash as part of the same run. That option is off until you turn it on. Shotlight is free while in early access, and the [download page](/download) has the install steps.
+If you are renaming a backlog of old screenshots with **Tidy Up**, it can also move exact copies to the Trash as part of the same run. That option is off until you turn it on. Shotlight is a one-time purchase with no subscription, and the [download page](/download) has the install steps.
 
 ## What this does not cover
 

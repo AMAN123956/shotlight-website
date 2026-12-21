@@ -1,0 +1,51 @@
+---
+// Plain-language terms for the paid download. Dodo Payments is the merchant of record: it sells the licence on the
+// maker's behalf and handles payment, tax, receipts and refunds. OWNER: read this before going live.
+import Base from '../layouts/Base.astro';
+import pricing from '../data/pricing.json';
+import { NEW_ISSUE } from '../lib/links';
+const updated = '21 December 2026';
+---
+<Base title="Terms and refunds" description={`What you get when you buy Shotlight, how updates work, and the ${pricing.refundDays}-day refund.`}>
+  <div class="wrap page">
+    <header class="head">
+      <span class="eyebrow">Terms</span>
+      <h1>Terms and refunds</h1>
+      <p class="lede">The short version: you pay once, you can use Shotlight on all your own Macs, and if it isn't for you, you get your money back within {pricing.refundDays} days.</p>
+      <p class="updated">Last updated {updated}</p>
+    </header>
+
+    <div class="prose">
+      <h2>Who you're buying from</h2>
+      <p>Shotlight is made by one independent developer. Payments are handled by <strong>Dodo Payments</strong>, which acts as the merchant of record: it takes the payment, charges the right sales tax or VAT, and sends your receipt. Your card statement shows Dodo Payments.</p>
+
+      <h2>What you get</h2>
+      <ul>
+        <li>A personal licence to use Shotlight on the Macs you own or use. There are no seats, activations or licence keys, and the app never checks.</li>
+        <li><strong>{pricing.updates}</strong>, downloaded with the payment ID from your receipt at <a href="/get">shotlight.lol/get</a>. A future 2.0 may be a separate purchase. If it is, the version you have keeps working.</li>
+        <li>No subscription and no account.</li>
+      </ul>
+      <p>Please don't share your download link or payment ID publicly. A payment ID that turns up in public can be turned off.</p>
+
+      <h2>Refunds</h2>
+      <p>If Shotlight doesn't work for you, ask for a refund within <strong>{pricing.refundDays} days</strong> of buying and you get it, no questions asked. Reply to your receipt email from Dodo Payments, or use the support link in it. After a refund, the payment ID no longer downloads.</p>
+
+      <h2>What the app does with your data</h2>
+      <p>Nothing leaves your Mac. The app has no networking code, so buying it doesn't change that. Dodo Payments sees what you enter at checkout (your email, payment details and country); this site sees only your payment ID when you download. The <a href="/privacy">privacy page</a> has the details.</p>
+
+      <h2>The usual</h2>
+      <p>Shotlight is provided as is. It is built to never overwrite or delete your files without a way back: renames keep the original name, and deletions go to the Trash with Undo. Still, keep backups of anything important. To the extent the law allows, the maker isn't liable for lost data or indirect damages, and liability is limited to what you paid.</p>
+
+      <h2>Questions</h2>
+      <p>About a payment: reply to your Dodo Payments receipt. About the app: <a href={NEW_ISSUE}>open an issue</a> on GitHub (issues are public, so leave out your payment ID and anything personal).</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { max-width: 820px; padding-top: 80px; padding-bottom: 96px; }
+  .head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
+  h1 { font-size: clamp(36px, 4.5vw, 56px); line-height: 1.04; letter-spacing: -0.04em; font-weight: 600; }
+  .updated { font-size: 13px; color: var(--text-3); }
+  @media (max-width: 640px) { .page { padding-top: 48px; padding-bottom: 72px; } }
+</style>

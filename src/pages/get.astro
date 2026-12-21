@@ -1,0 +1,59 @@
+---
+// Buyers come back here for every update: the payment ID from the Dodo receipt → /api/download → the newest .dmg.
+// The form is a plain GET, so it works without scripts (the CSP allows form-action 'self').
+import Base from '../layouts/Base.astro';
+import AppIcon from '../components/AppIcon.astro';
+import release from '../data/release.json';
+import { SALE_ON } from '../lib/sale';
+import { DOWNLOAD_LATEST } from '../lib/links';
+---
+<Base title="Get the latest version" description="Download the newest Shotlight with the payment ID from your receipt." noindex>
+  <section class="wrap-s top">
+    <AppIcon size={64} id="get" />
+    <h1 class="display">Get the latest Shotlight.</h1>
+    {SALE_ON ? (
+      <>
+        <p class="lead">Already bought it? Enter the payment ID from your receipt email and you get version {release.version}, the newest one.</p>
+        <form class="card form" method="get" action="/api/download">
+          <label for="pid">Payment ID</label>
+          <div class="field">
+            <input id="pid" name="payment_id" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="pay_…" pattern="\s*pay_[A-Za-z0-9]{6,64}\s*" aria-describedby="pid-help pid-err" />
+            <button class="btn btn-beam btn-lg" type="submit" data-track="paid_download_get">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>Download
+            </button>
+          </div>
+          <p id="pid-err" class="err" data-error role="alert" hidden></p>
+          <p id="pid-help" class="small muted">Search your email for “Dodo Payments”. The receipt shows the payment ID; it starts with <code class="mono">pay_</code>.</p>
+        </form>
+        <p class="small muted note">Haven't bought it yet? <a href="/#pricing">See pricing</a>. What's new: <a href="/changelog">changelog</a>.</p>
+      </>
+    ) : (
+      <>
+        <p class="lead">Shotlight is free while in early access, so there is nothing to enter.</p>
+        <div style="margin-top:28px"><a class="btn btn-beam btn-lg" href={DOWNLOAD_LATEST} data-track="download_dmg" data-where="get">Download for Mac</a></div>
+      </>
+    )}
+  </section>
+</Base>
+
+<style>
+  .top { padding-top: 84px; padding-bottom: 120px; max-width: 720px; }
+  .top h1 { font-size: clamp(38px, 5vw, 60px); margin-top: 22px; }
+  .top .lead { margin-top: 16px; }
+  .form { margin-top: 32px; display: flex; flex-direction: column; gap: 10px; border-radius: 22px; }
+  label { font-weight: 600; font-size: 15px; }
+  .field { display: flex; gap: 10px; }
+  input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: #fff; font: 500 16px var(--mono); transition: border-color 160ms, box-shadow 160ms; }
+  input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(212, 255, 63, 0.6); }
+  input[aria-invalid='true'] { border-color: var(--coral-ink); }
+  .err { padding: 10px 14px; border-radius: 12px; background: var(--coral-tint); color: var(--coral-ink); font-size: 14.5px; }
+  .err[hidden] { display: none; }
+  .note { margin-top: 18px; }
+  @media (max-width: 560px) { .field { flex-direction: column; } .field .btn { width: 100%; } }
+  @media (max-width: 640px) { .top { padding-top: 48px; } }
+</style>
+
+<script>
+  import { initGet } from '../lib/purchase';
+  initGet();
+</script>

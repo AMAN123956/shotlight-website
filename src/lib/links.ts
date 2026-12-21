@@ -7,4 +7,5 @@ export const ISSUES = `${RELEASES_REPO}/issues`;
 export const VERCEL_PRIVACY = 'https://vercel.com/legal/privacy-policy';
 export const GITHUB_PRIVACY = 'https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement';
 export const CLARITY_PRIVACY = 'https://www.microsoft.com/privacy/privacystatement';
-export const BUY_ME_A_COFFEE = 'https://buymeacoffee.com/amandixit0m';
+export const BUY_ME_A_COFFEE = 'https://buymeacoffee.com/amandixit0m'; // not linked while the app is paid
+export const DODO_PRIVACY = 'https://dodopayments.com/privacy-policy';

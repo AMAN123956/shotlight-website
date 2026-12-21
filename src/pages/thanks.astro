@@ -1,0 +1,83 @@
+---
+// Where Dodo sends a buyer after checkout: /thanks?payment_id=pay_…&status=succeeded&email=…
+// The page is static; src/lib/purchase.ts points the Download button at /api/download for this payment.
+// Nothing here is trusted: anyone can open /thanks, and api/download.ts checks the payment with Dodo first.
+import Base from '../layouts/Base.astro';
+import AppIcon from '../components/AppIcon.astro';
+import FirstOpen from '../components/FirstOpen.astro';
+import Icon from '../components/Icon.astro';
+import release from '../data/release.json';
+import pricing from '../data/pricing.json';
+import { CHECKOUT_URL } from '../lib/sale';
+---
+<Base title="Thank you" description="Your Shotlight download." noindex>
+  <section class="wrap-s top">
+    <div data-when="paid" hidden>
+      <span class="ok-pill"><Icon name="check" class="ic ic-sm" />Payment received</span>
+      <h1 class="display">Shotlight is yours.</h1>
+      <p class="lead">Thank you for supporting a one-person app. Here is the download, and everything after it.</p>
+
+      <div class="card got">
+        <AppIcon size={72} id="thanks" />
+        <div class="stack info">
+          <b>Shotlight {release.version}</b>
+          <span class="small muted">{release.sizeMB} MB · .dmg · macOS {release.minMacOS} or later · {release.arch}</span>
+        </div>
+        <a class="btn btn-beam btn-lg" href="/get" data-paid-download data-track="paid_download_thanks" rel="nofollow">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>Download .dmg
+        </a>
+      </div>
+
+      <div class="keep">
+        <div>
+          <b>Keep your payment ID</b>
+          <p class="small muted">It's also in your receipt email from Dodo Payments. Enter it at <a href="/get">shotlight.lol/get</a> whenever a new version is out. {pricing.updates} is included. Treat it like a licence key and keep it to yourself.</p>
+        </div>
+        <div class="idbox"><code class="mono" data-payment-id>pay_…</code><button type="button" class="copy" data-copy-id>Copy</button></div>
+      </div>
+    </div>
+
+    <div data-when="failed" hidden>
+      <h1 class="display">That payment didn't go through.</h1>
+      <p class="lead">You haven't been charged. You can try again, with the same card or another way to pay.</p>
+      <div class="row-btns"><a class="btn btn-beam btn-lg" href={CHECKOUT_URL} data-track="thanks_retry">Try again</a><a class="btn btn-ghost btn-lg" href="/">Back to the home page</a></div>
+    </div>
+
+    <div data-when="missing">
+      <h1 class="display">Looking for your download?</h1>
+      <p class="lead">Enter the payment ID from your receipt email at <a href="/get">shotlight.lol/get</a>, and you get the newest version.</p>
+      <div class="row-btns"><a class="btn btn-beam btn-lg" href="/get">Get the latest version</a><a class="btn btn-ghost btn-lg" href="/#pricing">See pricing</a></div>
+    </div>
+  </section>
+
+  <div data-when="paid" hidden><FirstOpen /></div>
+  <div class="pad"></div>
+</Base>
+
+<style>
+  .top { padding-top: 84px; max-width: 820px; }
+  .top h1 { font-size: clamp(40px, 5.2vw, 68px); margin-top: 20px; }
+  .top .lead { margin-top: 18px; max-width: 600px; }
+  .ok-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--beam); font: 500 13px var(--mono); }
+  .ok-pill :global(.ic) { stroke-width: 2.8; }
+  .got { margin-top: 36px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 22px; align-items: center; border-radius: 22px; }
+  .info { gap: 4px; }
+  .info b { font-size: 20px; letter-spacing: -0.02em; }
+  .keep { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 18px; background: var(--surface-2); }
+  .keep b { font-size: 15.5px; }
+  .keep p { margin-top: 4px; max-width: 470px; }
+  .idbox { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+  .idbox code { font-size: 13px; overflow-wrap: anywhere; }
+  .copy { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: #fff; font: 500 12.5px var(--sans); cursor: pointer; }
+  .copy:hover { border-color: var(--text-3); }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  [hidden] { display: none !important; }
+  .pad { height: 96px; }
+  @media (max-width: 760px) { .got, .keep { grid-template-columns: minmax(0, 1fr); } .got :global(.btn) { width: 100%; } }
+  @media (max-width: 640px) { .top { padding-top: 48px; } }
+</style>
+
+<script>
+  import { initThanks } from '../lib/purchase';
+  initThanks();
+</script>

@@ -52,7 +52,7 @@ Whether Spotlight also finds words inside an image depends on your macOS version
 3. Press <kbd class="key">⌥</kbd> <kbd class="key">Space</kbd> and type a word you remember, like `uber receipt`.
 4. Press <kbd class="key">Space</kbd> to preview a result, or drag it straight into another app.
 
-Results also match the app a screenshot came from and the website it showed, so `figma onboarding` can find a design you captured last month. Once you have found it, you can [copy the text out of the screenshot](/guides/copy-text-from-screenshot-mac) instead of typing it again. Everything is read on your Mac, and nothing is uploaded. Shotlight is free while it is in early access, and the [download page](/download) has the install steps.
+Results also match the app a screenshot came from and the website it showed, so `figma onboarding` can find a design you captured last month. Once you have found it, you can [copy the text out of the screenshot](/guides/copy-text-from-screenshot-mac) instead of typing it again. Everything is read on your Mac, and nothing is uploaded. Shotlight is a one-time purchase with no subscription, and the [download page](/download) has the install steps.
 
 ## Keep them from piling up again
 

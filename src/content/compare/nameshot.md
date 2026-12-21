@@ -3,7 +3,7 @@ other: Nameshot
 title: Shotlight vs Nameshot
 description: Both name screenshots on your Mac. They differ in search, secrets, rules, recordings and price.
 checked: "[DATE]"
-verdict: Pick Nameshot if you only want automatic renaming. Pick Shotlight if you also want to search the words inside screenshots, guard secrets, file with rules and handle recordings, and you want it free while it is in early access.
+verdict: Pick Nameshot if you only want automatic renaming. Pick Shotlight if you also want to search the words inside screenshots, guard secrets, file with rules and handle recordings, and want one price with no subscription.
 draft: true
 rows:
   - label: Names new screenshots on your Mac
@@ -38,7 +38,7 @@ rows:
     them: On-device naming (check the rest)
     verify: true
   - label: Price
-    us: Free in early access
+    us: One-time price, no subscription (see the pricing section)
     them: One-time price with a trial (check the amount and date)
     verify: true
   - label: Requirements

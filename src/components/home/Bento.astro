@@ -1,0 +1,161 @@
+---
+// Everything else Shotlight does, as a bento grid: card size says what matters. Real Library captures for
+// Duplicates and Expiring, small drawn pieces for the rest. Keep every claim true to the app (docs/PRODUCT.md).
+import { Image } from 'astro:assets';
+import duplicates from '../../assets/guides/shotlight-duplicates.png';
+import expiring from '../../assets/guides/shotlight-expiring.png';
+
+const ic = {
+  dup: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  tidy: '<path d="M4 6h16M4 12h10M4 18h7"/><path d="m16 16 2 2 4-4"/>',
+  rec: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  vague: '<circle cx="12" cy="12" r="9"/><path d="M9 9h.01M15 9h.01M9 15h6"/>',
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+  pen: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  drop: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  spot: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  why: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/>',
+};
+const wave = [10, 18, 28, 14, 32, 22, 36, 16, 26, 30, 12, 20, 34, 18, 24, 10, 28, 16];
+---
+<section class="s wrap" data-section="bento">
+  <div class="sh" data-reveal>
+    <span class="kick">Everything else</span>
+    <h2 class="h2">Built for the pile you already have.</h2>
+    <p class="lead">Eleven more things it does for you. All on your Mac, and all of them undoable.</p>
+  </div>
+
+  <div class="bn">
+    <article class="fc big" data-reveal>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.dup}></svg>Duplicates and retakes</h3><p>Every set of copies and near-identical retakes, with the best one picked to keep. The rest go to the Trash in one go, and ⌘Z brings them back.</p></div>
+      <div class="vis img"><Image src={duplicates} alt="Library › Duplicates: each set of copies with one screenshot picked to keep" widths={[480, 720, 960]} sizes="(max-width: 980px) 100vw, 560px" loading="lazy" decoding="async" /></div>
+    </article>
+
+    <article class="fc wide side" data-reveal>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.folder}></svg>Rules that file for you</h3><p>Write it like a sentence. New screenshots are filed right after they're named.</p></div>
+      <div class="vis" aria-hidden="true"><div class="rule"><b>When</b> text mentions <span>receipt</span><br /><b>move to</b> <span class="v">Receipts</span></div></div>
+    </article>
+
+    <article class="fc" data-reveal>
+      <div class="vis" aria-hidden="true"><div class="swap"><span class="chip-o">Screenshot 2024-03-02 at…</span><span class="arr">↓</span><span class="chip-n">Wi-Fi password card.png</span></div></div>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.tidy}></svg>Tidy Up years of them</h3><p>See every new name first. Undo all in one click.</p></div>
+    </article>
+
+    <article class="fc ink" data-reveal>
+      <div class="vis" aria-hidden="true"><div><div class="wave">{wave.map((h, i) => <i class:list={{ p: i < 9 }} style={`height:${h}px`}></i>)}</div><p class="said">“…the <mark>launch date</mark> moves to…”</p></div></div>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.rec}></svg>Recordings by what was said</h3><p>Transcribed on your Mac. Search lands on the moment.</p></div>
+    </article>
+
+    <article class="fc" data-reveal>
+      <div class="vis" aria-hidden="true"><div class="swap"><span class="chip-o">NW-2093.pdf</span><span class="arr">↓</span><span class="chip-n">Northwind $6,000 invoice</span></div></div>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.doc}></svg>PDFs, scans, receipts</h3><p>Named by sender, kind and amount.</p></div>
+    </article>
+
+    <article class="fc" data-reveal>
+      <div class="vis" aria-hidden="true"><div class="swap"><span class="chip-o">IMG_4471.png</span><span class="arr">↓</span><span class="chip-n">Goa hotel booking.png</span></div></div>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.vague}></svg>Names that say nothing</h3><p>IMG_4471, Untitled-3, scan0004: fixed in Downloads and Pictures as they land.</p></div>
+    </article>
+
+    <article class="fc wide side" data-reveal>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.clock}></svg>Codes that clean up after themselves</h3><p>Captures of one-time codes go to the Trash after the days you pick. You see the countdown first, and can keep any of them.</p></div>
+      <div class="vis img"><Image src={expiring} alt="Guard › Expiring: captures with a countdown before they go to the Trash" widths={[400, 640, 800]} sizes="(max-width: 980px) 50vw, 300px" loading="lazy" decoding="async" /></div>
+    </article>
+
+    <article class="fc" data-reveal>
+      <div class="vis" aria-hidden="true"><div class="ask">You usually drop “Slack” from names. <b>Always do that?</b></div></div>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.pen}></svg>Learns your style</h3><p>From the names you change. It asks once, never guesses.</p></div>
+    </article>
+
+    <article class="fc" data-reveal>
+      <div class="vis" aria-hidden="true"><div class="dropwrap"><div class="dropzone">Drop to name</div><div class="paper"></div></div></div>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.drop}></svg>Drop to rename</h3><p>Drag files to the notch, or right-click them in Finder.</p></div>
+    </article>
+
+    <article class="fc" data-reveal>
+      <div class="vis" aria-hidden="true"><div class="spot"><span class="q">⌘ Space</span><b>Northwind invoice</b><span class="tg"><i></i><i></i></span></div></div>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.spot}></svg>In Spotlight and Finder</h3><p>Found from ⌘ Space, with Finder tags. Secrets never.</p></div>
+    </article>
+
+    <article class="fc" data-reveal>
+      <div class="vis" aria-hidden="true"><div class="why"><div>Read by<b>Vision</b></div><div>Heading<b>Your flight</b></div><div>Site<b>indigo.in</b></div></div></div>
+      <div class="txt"><h3><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic.why}></svg>Why this name?</h3><p>See what it read. Unsure ones wait for you.</p></div>
+    </article>
+  </div>
+</section>
+
+<style>
+  .bn { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(220px, auto); gap: 14px; margin-top: 56px; }
+  .fc { background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms; }
+  .fc:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: 0 18px 36px -20px rgba(10, 10, 12, 0.32); }
+  .txt { padding: 22px 24px 24px; }
+  h3 { display: flex; align-items: center; gap: 9px; font-size: 16.5px; letter-spacing: -0.02em; font-weight: 600; line-height: 1.25; }
+  h3 svg { width: 17px; height: 17px; flex: none; fill: none; stroke: var(--beam-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .txt p { font-size: 14.5px; line-height: 1.55; color: var(--text-3); margin-top: 6px; }
+  .vis { flex: 1; min-height: 104px; background: var(--surface-2); position: relative; overflow: hidden; display: grid; place-items: center; padding: 18px; }
+  .vis.img :global(img) { display: block; width: 100%; height: auto; border-radius: 10px 10px 0 0; box-shadow: 0 14px 30px -14px rgba(10, 10, 12, 0.35), 0 0 0 1px rgba(10, 10, 12, 0.08); transition: transform 500ms var(--ease); }
+  .fc:hover .vis.img :global(img) { transform: scale(1.02); }
+  .big { grid-column: span 2; grid-row: span 2; }
+  .big .vis.img { padding: 24px 24px 0; place-items: end center; }
+  .wide { grid-column: span 2; }
+  .side { flex-direction: row; }
+  .side .txt { align-self: center; flex: 1 1 48%; }
+  .side .vis { flex: 0 0 52%; }
+  .side .vis.img { padding: 18px 0 0 18px; place-items: start; }
+  .side .vis.img :global(img) { border-radius: 10px 0 0 0; }
+  .ink { background: var(--app); border-color: var(--app); }
+  .ink h3 { color: var(--app-text); }
+  .ink h3 svg { stroke: var(--beam); }
+  .ink .txt p { color: var(--app-mut); }
+  .ink .vis { background: var(--app-2); }
+
+  .swap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; justify-items: center; width: 100%; }
+  .chip-o, .chip-n { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px var(--mono); border-radius: 8px; padding: 7px 9px; }
+  .chip-o { background: #fff; border: 1px solid var(--line); color: var(--text-3); text-decoration: line-through; }
+  .chip-n { background: var(--beam); color: var(--ink); }
+  .arr { color: var(--text-3); font-size: 13px; line-height: 1; }
+  .fc:hover .chip-n { animation: pop 420ms var(--ease); }
+  @keyframes pop { 0% { transform: scale(0.96); } 60% { transform: scale(1.04); } 100% { transform: none; } }
+  .rule { font-size: 14.5px; background: #fff; border-radius: 12px; padding: 12px 14px; border: 1px solid var(--line); line-height: 2.1; }
+  .rule b { font-weight: 600; }
+  .rule span { background: var(--surface-2); border-radius: 6px; padding: 3px 8px; font-weight: 500; }
+  .rule .v { background: var(--beam); }
+  .wave { display: flex; gap: 3px; align-items: center; justify-content: center; height: 40px; }
+  .wave i { width: 4px; border-radius: 2px; background: var(--app-mut); opacity: 0.5; }
+  .wave i.p { background: var(--beam); opacity: 1; }
+  .said { font-size: 13px; color: var(--app-mut); margin-top: 10px; text-align: center; }
+  .said mark { background: rgba(212, 255, 63, 0.2); color: var(--beam); border-radius: 3px; padding: 0 3px; }
+  .ask { font-size: 13.5px; background: var(--ink); color: #EEE; border-radius: 12px; padding: 10px 12px; max-width: 230px; line-height: 1.45; }
+  .ask b { color: var(--beam); font-weight: 600; }
+  .why { font-size: 13px; background: #fff; border-radius: 10px; border: 1px solid var(--line); padding: 10px 12px; display: grid; gap: 4px; width: 100%; max-width: 230px; }
+  .why div { display: flex; justify-content: space-between; gap: 14px; color: var(--text-3); }
+  .why b { color: var(--ink); font-weight: 500; font-family: var(--mono); }
+  .spot { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 9px 12px; border: 1px solid var(--line); box-shadow: 0 10px 24px -12px rgba(10, 10, 12, 0.3); font-size: 13.5px; white-space: nowrap; max-width: 100%; }
+  .spot .q { color: var(--text-3); border-right: 1px solid var(--line); padding-right: 10px; font-family: var(--keys); }
+  .spot b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+  .tg { display: flex; gap: 3px; flex: none; }
+  .tg i { width: 9px; height: 9px; border-radius: 50%; background: #F5A623; }
+  .tg i + i { background: #4A90E2; }
+  .dropwrap { height: 112px; width: 100%; display: grid; justify-items: center; align-content: start; }
+  .dropzone { width: 150px; height: 40px; background: #000; border-radius: 0 0 16px 16px; color: var(--beam); font-size: 12.5px; font-weight: 500; display: grid; place-items: center; }
+  .paper { width: 34px; height: 42px; margin-top: 12px; background: #fff; border-radius: 4px; border: 1px solid var(--line-strong); box-shadow: 0 8px 18px -6px rgba(10, 10, 12, 0.35); transform: rotate(-6deg); transition: transform 420ms var(--ease); }
+  .fc:hover .paper { transform: translateY(-18px) rotate(0deg) scale(0.9); }
+
+  @media (max-width: 980px) {
+    .bn { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .big { grid-row: auto; }
+  }
+  @media (max-width: 640px) {
+    .bn { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+    .big, .wide { grid-column: auto; }
+    .side { flex-direction: column; }
+    .side .vis { flex: none; min-height: 150px; }
+    .side .vis.img { padding: 18px 0 0 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fc, .vis.img :global(img), .paper { transition: none; }
+    .fc:hover, .fc:hover .vis.img :global(img), .fc:hover .paper { transform: none; }
+    .fc:hover .chip-n { animation: none; }
+  }
+</style>

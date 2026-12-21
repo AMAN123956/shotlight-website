@@ -62,7 +62,7 @@ What you can do with it:
 2. Run **Tidy Up** to rename the screenshots you already have. You see every proposed name first, can uncheck the ones you want to keep, and can undo the whole batch with one key.
 3. Open **Settings**, then **Naming**, to add the app or the date, choose short or detailed names, and change the separator or the letter case. A live preview shows each change.
 
-Shotlight never puts passwords, API keys or card numbers into a name. Nothing is uploaded, and it keeps the original name stored with the file. It is free while in early access, and the [download page](/download) has the install steps.
+Shotlight never puts passwords, API keys or card numbers into a name. Nothing is uploaded, and it keeps the original name stored with the file. It is a one-time purchase with no subscription, and the [download page](/download) has the install steps.
 
 ## What makes a good screenshot name
 

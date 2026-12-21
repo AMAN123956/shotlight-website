@@ -1,0 +1,11 @@
+{
+  "_note": "One price for everything on the site (pricing card, buttons, FAQ, JSON-LD, llms.txt). Must match the Dodo product: price = listAmount, 'Discount applicable' = discountPercent, tax inclusive ON. amount/label are what the buyer pays; set discountPercent to 0 (and amount = listAmount) to drop the discount.",
+  "listAmount": 5,
+  "discountPercent": 10,
+  "amount": 4.5,
+  "currency": "USD",
+  "label": "$4.50",
+  "listLabel": "$5",
+  "refundDays": 14,
+  "updates": "Every 1.x update"
+}

@@ -3,40 +3,38 @@ import DownloadButton from '../DownloadButton.astro';
 import Icon from '../Icon.astro';
 import Film from './Film.astro';
 import release from '../../data/release.json';
+import { SALE_ON } from '../../lib/sale';
 ---
 <header id="top" class="hero wrap center" data-section="hero">
-  <div class="hero-bg" aria-hidden="true">
-    <div class="blob b-lime" style="width:560px;height:420px;left:-120px;top:60px"></div>
-    <div class="blob b-peach" style="width:620px;height:460px;right:-160px;top:20px"></div>
-    <div class="blob b-lav" style="width:520px;height:400px;left:36%;top:420px"></div>
-  </div>
-
-  <a class="pill" href="/changelog" data-track="hero_whats_new">v{release.version} · Names now appear at the notch<Icon name="arrow" class="ic ic-sm" /></a>
-  <h1 class="display">Every screenshot,<br />named and <span class="serif">findable.</span></h1>
-  <p class="lead">Shotlight gives each screenshot a clear name the moment you take it. Old <span class="mono img">IMG_4471</span>s, PDFs and receipts too. Then press ⌥Space to find any of them by the words inside. Everything runs on your Mac.</p>
+  <a class="news" href="/changelog" data-track="hero_whats_new"><b>{release.version.split('.').slice(0, 2).join('.')}</b>Names now appear at the notch<Icon name="arrow" class="ic ic-sm" /></a>
+  <h1 class="display">Every screenshot,<br />named and findable.</h1>
+  <p class="lead">Shotlight names each screenshot the moment you take it. Press <kbd class="k">⌥ Space</kbd> to find any of them by the words inside. Nothing leaves your Mac.</p>
   <div class="ctas">
-    <DownloadButton where="hero" />
-    <a class="btn btn-ghost btn-lg" href="#film" data-track="hero_watch_film"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"></path></svg>Watch the 88-second tour</a>
+    <DownloadButton where="hero" price={SALE_ON} />
+    <a class="btn btn-ghost btn-lg" href="#film" data-track="hero_watch_film"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"></path></svg>Watch the tour · 1:28</a>
   </div>
-  <ul class="trust">
-    <li><Icon name="check" class="ic ic-sm ic-ok" />Free while in early access</li>
-    <li><Icon name="check" class="ic ic-sm ic-ok" />No account</li>
-    <li><Icon name="check" class="ic ic-sm ic-ok" />Never goes online</li>
-    <li><Icon name="check" class="ic ic-sm ic-ok" />macOS {release.minMacOS} or later, {release.arch}</li>
-  </ul>
+  <p class="meta">
+    <span>{SALE_ON ? 'Pay once, keep it' : 'Free while in early access'}</span>
+    <span>macOS {release.minMacOS}+, {release.arch}</span>
+    <span>No account</span>
+  </p>
 
-  <Film />
+  <Film compact />
 </header>
 
 <style>
-  .hero { padding-top: 88px; }
-  .hero-bg { position: absolute; inset: -120px 0 0; overflow: hidden; pointer-events: none; z-index: 0; }
-  .hero > :not(.hero-bg) { position: relative; z-index: 1; }
-  .hero h1 { margin-top: 28px; }
-  .hero .lead { max-width: 680px; margin: 28px auto 0; }
-  .img { font-size: 0.86em; color: var(--ink); }
-  .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 38px; }
-  .trust { list-style: none; padding: 0; margin: 30px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; font-size: 14.5px; color: var(--text-3); }
-  .trust li { display: flex; align-items: center; gap: 7px; }
-  @media (max-width: 640px) { .hero { padding-top: 56px; } .ctas .btn { width: 100%; justify-content: center; } }
+  .hero { padding-top: 76px; }
+  .news { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 13.5px; font-weight: 500; color: var(--text-2); text-decoration: none; transition: border-color 160ms, color 160ms; }
+  .news:hover { border-color: var(--line-strong); color: var(--ink); }
+  .news b { font: 600 12px/1 var(--mono); background: var(--beam); padding: 4px 7px; border-radius: 999px; color: var(--ink); }
+  .news :global(.ic) { transition: transform 200ms var(--ease); }
+  .news:hover :global(.ic) { transform: translateX(2px); }
+  .hero h1 { margin-top: 26px; font-size: clamp(44px, 6.6vw, 82px); line-height: 0.98; letter-spacing: -0.05em; }
+  .hero .lead { max-width: 580px; margin: 24px auto 0; }
+  .k { font: 500 0.82em var(--keys); padding: 2px 7px; border-radius: 6px; background: rgba(10, 10, 12, 0.06); box-shadow: inset 0 -1px 0 rgba(10, 10, 12, 0.12); white-space: nowrap; }
+  .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; }
+  .meta { margin-top: 18px; font-size: 13.5px; color: var(--text-3); }
+  .meta span + span::before { content: '·'; margin: 0 9px; }
+  @media (max-width: 640px) { .hero { padding-top: 48px; } .ctas :global(.btn) { width: 100%; } .meta span { display: inline-block; } }
+  @media (prefers-reduced-motion: reduce) { .news, .news :global(.ic) { transition: none; } }
 </style>

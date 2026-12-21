@@ -2,6 +2,8 @@
 // The 88-second tour, right under the headline. A small muted 720p loop plays while it's on screen; the version
 // with music is fetched only when someone presses "Play with sound". Files: public/video (made in the app repo,
 // docs/marketing/demo-film). Chapter times follow that film's scene list.
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
 const chapters: [string, number][] = [
   ['Named', 4], ['Search', 16], ['Your style', 28], ['Learns', 36], ['Recordings', 40], ['Guard', 46],
   ['Tidy Up', 53], ['Duplicates', 60], ['Rules', 66], ['Spotlight', 72], ['On your Mac', 78],
@@ -29,19 +31,19 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '
       </button>
     </div>
   </div>
-  <div class="chapters" role="group" aria-label="Jump to a part of the tour">
+  {!compact && <div class="chapters" role="group" aria-label="Jump to a part of the tour">
     {chapters.map(([name, t], i) => (
       <button class="chap" type="button" data-t={t} data-end={chapters[i + 1]?.[1] ?? 88} data-track="film_chapter">
         <span class="fill" aria-hidden="true"></span><span>{name}</span><span class="t">{fmt(t)}</span>
       </button>
     ))}
-  </div>
-  <p class="cap">Made with made-up screenshots, nothing of anyone's own.</p>
+  </div>}
+  {!compact && <p class="cap">Made with made-up screenshots, nothing of anyone's own.</p>}
 </div>
 
 <style>
   .film { margin: 64px auto 0; max-width: 1080px; }
-  .frame { position: relative; border-radius: 22px; padding: 10px; background: linear-gradient(180deg, #1b1b21, #0d0d10); box-shadow: 0 40px 90px rgba(10, 10, 12, 0.24), 0 0 0 1px #2a2a33, inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+  .frame { position: relative; border-radius: 20px; padding: 8px; background: #0d0d10; box-shadow: 0 40px 90px -30px rgba(10, 10, 12, 0.5), 0 0 0 1px #2a2a33; }
   .frame::before { content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 150px; height: 18px; border-radius: 0 0 12px 12px; background: #0d0d10; z-index: 2; }
   video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 13px; background: var(--surface-3); object-fit: cover; }
   .ctl { position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 10px; pointer-events: none; z-index: 3; }
