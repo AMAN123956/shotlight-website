@@ -12,9 +12,10 @@
 // nothing breaks. astro.config.mjs refuses a production build without one.
 import pricing from '../data/pricing.json';
 import { DOWNLOAD_LATEST } from './links';
+import { dodoMode } from '../../api/_lib/dodo.mjs';
 
 const productId = (process.env.DODO_PRODUCT_ID || import.meta.env.PUBLIC_DODO_PRODUCT_ID || '').trim();
-const live = (process.env.DODO_MODE || import.meta.env.PUBLIC_DODO_MODE || '').trim() === 'live';
+const live = dodoMode(process.env.DODO_MODE || import.meta.env.PUBLIC_DODO_MODE) === 'live';
 const SITE = (import.meta.env.SITE ?? 'https://www.shotlight.lol').replace(/\/$/, '');
 // A Vercel preview build sends the buyer back to that preview (its branch URL), so a test purchase can be tried before
 // the branch reaches www.shotlight.lol. Production and local builds use SITE. (Build time only: this file never ships to

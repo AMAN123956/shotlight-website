@@ -50,3 +50,17 @@ export function pickDmg(release) {
   const assets = Array.isArray(release?.assets) ? release.assets : [];
   return assets.find((a) => a?.name === 'Shotlight.dmg') ?? assets.find((a) => typeof a?.name === 'string' && a.name.endsWith('.dmg')) ?? null;
 }
+
+/**
+ * DODO_MODE as typed in Vercel → 'live' | 'test', or null for something else. Forgiving about case, quotes and spaces
+ * ("Live", " live", '"live"'), and an empty value means test. Shared by the site build and api/download.ts so both
+ * always agree on which Dodo they talk to.
+ * @param {string | undefined} raw
+ * @returns {'live' | 'test' | null}
+ */
+export function dodoMode(raw) {
+  const v = String(raw ?? '').trim().replace(/^["']+|["']+$/g, '').trim().toLowerCase();
+  if (v === 'live' || v === 'production' || v === 'prod') return 'live';
+  if (v === '' || v === 'test' || v === 'testing' || v === 'sandbox') return 'test';
+  return null;
+}

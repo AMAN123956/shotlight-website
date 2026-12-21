@@ -1,7 +1,7 @@
 // node --test api/_lib   (npm test)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkId, checkPayment, pickDmg } from './dodo.mjs';
+import { checkId, checkPayment, pickDmg, dodoMode } from './dodo.mjs';
 
 const PRODUCT = 'pdt_shotlight';
 const paid = (extra = {}) => ({ payment_id: 'pay_abc123XYZ', status: 'succeeded', product_cart: [{ product_id: PRODUCT, quantity: 1 }], refunds: [], disputes: [], ...extra });
@@ -51,4 +51,10 @@ test('the release asset: Shotlight.dmg first, else any .dmg', () => {
   assert.equal(pickDmg({ assets: [{ name: 'notes.txt', id: 1 }, { name: 'Shotlight-1.0.0.dmg', id: 3 }] }).id, 3);
   assert.equal(pickDmg({ assets: [] }), null);
   assert.equal(pickDmg(undefined), null);
+});
+
+test('DODO_MODE is read forgivingly, and odd values are reported', () => {
+  for (const v of ['live', 'Live', ' LIVE ', '"live"', "'live'", 'production', 'prod']) assert.equal(dodoMode(v), 'live', v);
+  for (const v of ['test', 'Test', '', undefined, 'sandbox']) assert.equal(dodoMode(v), 'test', String(v));
+  for (const v of ['lvie', 'true', 'pdt_123']) assert.equal(dodoMode(v), null, v);
 });

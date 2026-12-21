@@ -14,14 +14,14 @@
 //   GITHUB_DIST_REPO        optional, default AMAN123956/shotlight-dist
 //   BLOCKED_PAYMENTS        optional, comma-separated payment ids to turn off (a leaked link)
 
-import { checkId, checkPayment, pickDmg } from './_lib/dodo.mjs';
+import { checkId, checkPayment, pickDmg, dodoMode } from './_lib/dodo.mjs';
 
 const env = () => {
   const e = process.env;
   return {
     key: e.DODO_API_KEY ?? '',
     product: (e.DODO_PRODUCT_ID || e.PUBLIC_DODO_PRODUCT_ID || '').trim(),
-    dodo: (e.DODO_MODE || e.PUBLIC_DODO_MODE || '').trim() === 'live' ? 'https://live.dodopayments.com' : 'https://test.dodopayments.com',
+    dodo: dodoMode(e.DODO_MODE || e.PUBLIC_DODO_MODE) === 'live' ? 'https://live.dodopayments.com' : 'https://test.dodopayments.com',
     token: e.GITHUB_DIST_TOKEN ?? '',
     repo: e.GITHUB_DIST_REPO || 'AMAN123956/shotlight-dist',
     blocked: (e.BLOCKED_PAYMENTS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
