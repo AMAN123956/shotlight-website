@@ -28,6 +28,9 @@ const env = () => {
   };
 };
 
+/** One line in Vercel's logs when a download fails on our side: the step and the HTTP status. No keys, no full id. */
+const why = (step: string, detail: unknown, id = '') => console.error(`download failed: ${step} ${detail} (payment …${id.slice(-4)})`);
+
 const headers = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' };
 
 /** Back to /get with a reason the page explains (and the id, so the field stays filled). */
@@ -43,22 +46,24 @@ async function payment(cfg: ReturnType<typeof env>, id: string): Promise<unknown
     headers: { Authorization: `Bearer ${cfg.key}`, Accept: 'application/json' },
   });
   if (res.status === 404 || res.status === 400 || res.status === 422) return 'not-found';
-  if (!res.ok) return 'unavailable';
+  if (!res.ok) { why('dodo', `${res.status} ${(await res.text()).slice(0, 200)}`, id); return 'unavailable'; }
   return res.json();
 }
 
 async function latestDmgUrl(cfg: ReturnType<typeof env>): Promise<string | null> {
   const gh = { Authorization: `Bearer ${cfg.token}`, 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'shotlight-website' };
   const rel = await fetch(`https://api.github.com/repos/${cfg.repo}/releases/latest`, { headers: { ...gh, Accept: 'application/vnd.github+json' } });
-  if (!rel.ok) return null;
+  if (!rel.ok) { why('github-release', `${rel.status} ${cfg.repo}`); return null; }
   const asset = pickDmg(await rel.json());
-  if (!asset) return null;
+  if (!asset) { why('github-release', 'no .dmg asset in the latest release'); return null; }
   // Asking for the bytes answers with a redirect to a short-lived signed URL; hand that one to the browser.
   const file = await fetch(`https://api.github.com/repos/${cfg.repo}/releases/assets/${asset.id}`, {
     headers: { ...gh, Accept: 'application/octet-stream' },
     redirect: 'manual',
   });
-  return file.headers.get('location');
+  const location = file.headers.get('location');
+  if (!location) why('github-asset', file.status);
+  return location;
 }
 
 export async function GET(request: Request) {
@@ -67,7 +72,10 @@ export async function GET(request: Request) {
 
   const idProblem = checkId(id, cfg.blocked);
   if (idProblem) return back(request, idProblem, idProblem === 'bad-id' ? id : '');
-  if (!cfg.key || !cfg.product || !cfg.token) return back(request, 'unavailable', id);
+  if (!cfg.key || !cfg.product || !cfg.token) {
+    why('config', `missing ${[!cfg.key && 'DODO_API_KEY', !cfg.product && 'DODO_PRODUCT_ID', !cfg.token && 'GITHUB_DIST_TOKEN'].filter(Boolean).join(', ')}`, id);
+    return back(request, 'unavailable', id);
+  }
 
   try {
     const p = await payment(cfg, id);
@@ -79,7 +87,8 @@ export async function GET(request: Request) {
     const url = await latestDmgUrl(cfg);
     if (!url) return back(request, 'unavailable', id);
     return new Response(null, { status: 302, headers: { ...headers, Location: url } });
-  } catch {
+  } catch (err) {
+    why('exception', err instanceof Error ? err.message : String(err), id);
     return back(request, 'unavailable', id);
   }
 }
