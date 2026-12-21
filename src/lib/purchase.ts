@@ -54,4 +54,13 @@ export function initGet() {
     input?.focus();
   }
   input?.addEventListener('input', () => { input.value = input.value.trim(); });
+  // Open the download as a plain navigation, not a form submission: /api/download answers with a redirect to GitHub's
+  // file host, and the CSP's form-action would block a form that ends up there. (vercel.json also allows those hosts,
+  // so the form still works with scripts off.)
+  const form = input?.form;
+  form?.addEventListener('submit', (e) => {
+    if (!form.checkValidity()) return;
+    e.preventDefault();
+    location.href = link(input!.value.trim());
+  });
 }
