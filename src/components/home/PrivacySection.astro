@@ -2,93 +2,61 @@
 import Icon from '../Icon.astro';
 // Wording note (owner's decision, 2026-11-15): the app isn't sandboxed, so macOS enforces nothing. The claim is
 // "no networking code", and /verify shows how to check it. Don't bring back "no network permission".
-// The slip is an illustration of that claim (like the old "0 B" strip), not a live counter. Every line on it is
-// something other apps do that Shotlight can't: it has no code to do any of it.
+// The slip is an illustration of that claim, not a live counter. Every line on it is something other apps do that
+// Shotlight can't: it has no code to do any of it.
 const slip: string[] = ['Screenshots uploaded', 'Words read, sent anywhere', 'Accounts', 'Analytics events', 'Licence checks', 'Update checks'];
 ---
-<section id="private" class="sec wrap" data-section="privacy">
-  <div class="pv">
-    <div class="left">
-      <span class="pill">Private by design</span>
-      <h2 class="h2">Your screenshots <span class="serif">never leave</span> your Mac.</h2>
-      <p class="lead">Shotlight has no networking code at all. Not for an account, a licence check or an update. Here is what happens to a screenshot instead:</p>
-      <ol class="how3">
-        <li><span class="n">1</span><b>Apple Vision reads it, on your Mac</b><p>Every line of text, plus what's in the picture.</p></li>
-        <li><span class="n">2</span><b>Secrets are masked first</b><p>A card number like <code class="redact" data-redact>4242 4242 4242 4242</code> never reaches the name, the search index or the model.</p></li>
-        <li><span class="n">3</span><b>Apple Intelligence names it, on your Mac</b><p>The on-device model. Nothing is uploaded or downloaded.</p></li>
-      </ol>
+<section id="private" class="night" data-section="privacy">
+  <div class="wrap pv">
+    <div class="left" data-reveal>
+      <span class="kick">Private by design</span>
+      <h2 class="h2">Your screenshots never leave your Mac.</h2>
+      <p class="lead">Shotlight has no networking code at all. Not for an account, a licence check or an update.</p>
+      <ul class="checks">
+        <li><Icon name="check" class="ic" /><span><b>Read on your Mac</b>Apple Vision reads every line, and Apple Intelligence names it. Both run on-device.</span></li>
+        <li><Icon name="check" class="ic" /><span><b>Secrets masked first</b>A card number never reaches the name, the search index or the model.</span></li>
+        <li><Icon name="check" class="ic" /><span><b>Check it yourself</b>Turn off Wi‑Fi, or watch it with a firewall. Nothing changes.</span></li>
+      </ul>
       <div class="links">
-        <a class="btn btn-ghost btn-md" href="/verify" data-track="privacy_verify">Check it yourself<Icon name="arrow" class="ic ic-sm" /></a>
-        <a class="btn btn-ghost btn-md" href="/privacy" data-track="privacy_page">Read the privacy page</a>
+        <a href="/verify" data-track="privacy_verify">How to verify it<Icon name="arrow" class="ic ic-sm" /></a>
+        <a href="/privacy" data-track="privacy_page">The privacy page</a>
       </div>
     </div>
-    <div class="right">
-      <div class="slip" role="img" aria-label="What Shotlight sent from this Mac since install: nothing. Zero bytes.">
-        <div class="hd"><b>SHOTLIGHT</b><small>What it sent from this Mac · since install</small></div>
-        {slip.map((l) => <div class="ln"><span>{l}</span><span>0</span></div>)}
-        <div class="tot"><b>TOTAL</b><span class="big">0 B</span></div>
-        <div class="ft">Works the same with Wi‑Fi off.</div>
-      </div>
-      <div class="guardcard">
-        <div class="g"><div class="gi"><img src="/home/otp.webp" alt="" width="960" height="600" loading="lazy" /></div><span class="stamp">PRIVATE</span></div>
-        <div><b>Guard catches what slipped in</b><p>Keys, card numbers and one-time codes: blurred, out of search and Spotlight, and in the Trash after a few days if you like.</p></div>
-      </div>
+    <div class="slip" role="img" aria-label="What Shotlight sent from this Mac since install: nothing. Zero bytes." data-reveal>
+      <div class="hd"><b>SHOTLIGHT</b><small>What it sent from this Mac · since install</small></div>
+      {slip.map((l) => <div class="ln"><span>{l}</span><span>0</span></div>)}
+      <div class="tot"><b>TOTAL</b><span class="big">0 B</span></div>
+      <div class="ft">Works the same with Wi‑Fi off.</div>
     </div>
   </div>
 </section>
 
 <style>
-  .pv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: 64px; align-items: center; padding: 72px 64px; border-radius: 40px; background: linear-gradient(180deg, #fff, #FBFAF5); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(60, 50, 20, 0.08); }
-  .left .h2 { margin-top: 18px; }
-  .left .h2 .serif { color: var(--beam-ink); }
-  .left .lead { margin-top: 18px; max-width: 500px; }
-  .how3 { list-style: none; padding: 0; margin: 30px 0 0; }
-  .how3 li { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 2px 14px; padding: 12px 0; }
-  .how3 li:not(:last-child)::after { content: ''; position: absolute; left: 19.5px; top: 52px; bottom: -12px; width: 1.5px; background: repeating-linear-gradient(var(--line-strong) 0 4px, transparent 4px 8px); }
-  .n { grid-row: span 2; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--surface-2); font: 600 14px var(--mono); }
-  .how3 li:nth-child(2) .n { background: var(--coral-tint); color: var(--coral-ink); }
-  .how3 li:nth-child(3) .n { background: var(--beam); }
-  .how3 b { font-size: 16px; font-weight: 600; }
-  .how3 p { font-size: 14.5px; color: var(--text-3); }
-  .redact { display: inline-block; min-width: 150px; font: 500 13px var(--mono); background: var(--surface-2); border-radius: 6px; padding: 1px 6px; color: var(--ink); }
-  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-
-  .right { display: flex; flex-direction: column; align-items: center; gap: 26px; }
-  .slip { position: relative; width: min(380px, 100%); padding: 26px 26px 34px; background: #FFFEFA; color: #1c1b18; font: 500 13.5px/1.5 var(--mono); transform: rotate(1.6deg); box-shadow: 0 2px 2px rgba(0, 0, 0, 0.04), 0 24px 50px rgba(60, 50, 20, 0.18); transition: transform 600ms cubic-bezier(0.3, 1.32, 0.5, 1); }
-  .slip:hover { transform: rotate(0deg) translateY(-4px); }
-  .slip::before { content: ''; position: absolute; top: -10px; left: 50%; width: 96px; height: 24px; transform: translateX(-50%) rotate(-2deg); background: var(--tape); }
-  .slip::after { content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: linear-gradient(-45deg, transparent 7px, #FFFEFA 0) 0 0 / 14px 10px, linear-gradient(45deg, transparent 7px, #FFFEFA 0) 0 0 / 14px 10px; }
-  .hd { text-align: center; padding-bottom: 12px; border-bottom: 1.5px dashed #cfc9b8; }
-  .hd b { display: block; font-size: 15px; letter-spacing: 0.14em; }
-  .hd small { display: block; font-size: 11.5px; color: #6b6659; margin-top: 2px; }
-  .ln { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
-  .ln span:last-child { font-weight: 600; }
-  .tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-top: 12px; border-top: 1.5px dashed #cfc9b8; }
-  .tot b { font-size: 13px; letter-spacing: 0.1em; }
-  .big { font: 600 44px/1 var(--mono); letter-spacing: -0.04em; background: linear-gradient(transparent 62%, var(--beam) 62% 92%, transparent 92%); padding: 0 4px; }
-  .ft { margin-top: 14px; font-size: 11.5px; color: #6b6659; text-align: center; }
-  .guardcard { display: flex; align-items: center; gap: 14px; width: min(420px, 100%); padding: 12px 14px 12px 12px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(10, 10, 12, 0.06); transform: rotate(-1.2deg); }
-  .g { position: relative; width: 86px; flex: none; padding: 4px 4px 12px; background: var(--film); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); transform: rotate(-4deg); }
-  .gi { overflow: hidden; aspect-ratio: 1.4; }
-  .gi img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; filter: blur(4px); }
-  .stamp { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-10deg); font: 700 11px var(--mono); letter-spacing: 0.1em; color: var(--coral-ink); border: 1.5px solid var(--coral-ink); border-radius: 4px; padding: 1px 4px; background: rgba(255, 253, 248, 0.75); }
-  .guardcard b { display: block; font-size: 15px; }
-  .guardcard p { font-size: 13.5px; color: var(--text-3); line-height: 1.45; }
-
-  @media (max-width: 980px) { .pv { grid-template-columns: minmax(0, 1fr); padding: 40px 22px; gap: 44px; border-radius: 30px; } }
-  @media (prefers-reduced-motion: reduce) { .slip { transition: none; } }
+  .night { background: var(--app); color: var(--app-text); border-radius: 28px; margin: 128px 16px 0; padding: 104px 0; }
+  .pv { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 72px; align-items: center; }
+  .left { display: flex; flex-direction: column; gap: 16px; }
+  .kick { color: var(--beam); }
+  .h2 { max-width: 560px; font-size: clamp(34px, 4.2vw, 48px); line-height: 1.04; letter-spacing: -0.04em; }
+  .lead { color: var(--app-mut); max-width: 520px; font-size: 18px; }
+  .checks { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 18px; }
+  .checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; font-size: 15.5px; line-height: 1.5; color: var(--app-mut); }
+  .checks b { display: block; color: var(--app-text); font-weight: 600; }
+  .checks :global(.ic) { color: var(--beam); stroke-width: 2.6; margin-top: 2px; }
+  .links { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 18px; }
+  .links a { display: inline-flex; align-items: center; gap: 6px; color: var(--beam); font-weight: 500; text-decoration: none; }
+  .links a:hover { color: #fff; }
+  .links a :global(.ic) { transition: transform 200ms var(--ease); }
+  .links a:hover :global(.ic) { transform: translateX(3px); }
+  .slip { justify-self: end; width: 100%; max-width: 400px; background: var(--film); color: var(--ink); border-radius: 6px; padding: 28px 30px 22px; font: 14px var(--mono); transform: rotate(1.2deg); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7); transition: transform 400ms var(--ease); }
+  .slip:hover { transform: rotate(0deg) translateY(-3px); }
+  .hd { text-align: center; padding-bottom: 14px; border-bottom: 1px dashed #C9C7BE; display: grid; gap: 4px; }
+  .hd b { letter-spacing: 0.12em; }
+  .hd small { color: var(--text-3); font-size: 12px; }
+  .ln { display: flex; justify-content: space-between; padding: 7px 0; }
+  .tot { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed #C9C7BE; margin-top: 10px; padding-top: 14px; }
+  .big { font-size: 34px; font-weight: 600; background: var(--beam); padding: 0 6px; }
+  .ft { text-align: center; color: var(--text-3); font-size: 12px; margin-top: 14px; }
+  @media (max-width: 980px) { .pv { grid-template-columns: minmax(0, 1fr); gap: 48px; } .slip { justify-self: center; } }
+  @media (max-width: 640px) { .night { margin: 88px 8px 0; padding: 72px 0; border-radius: 22px; } }
+  @media (prefers-reduced-motion: reduce) { .slip, .links a :global(.ic) { transition: none; } .slip:hover { transform: rotate(1.2deg); } }
 </style>
-
-<script>
-  // The card number masks itself once it's in view, the way Shotlight masks it before naming.
-  const el = document.querySelector<HTMLElement>('[data-redact]');
-  if (el) {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      setTimeout(() => { el.textContent = '•••• •••• •••• ••••'; }, reduce ? 0 : 700);
-    }, { threshold: 1 });
-    io.observe(el);
-  }
-</script>

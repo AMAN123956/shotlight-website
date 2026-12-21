@@ -31,13 +31,17 @@ npm run preview
 
 <img src=".github/assets/features.svg" alt="Six features: named on capture, found by any word, secrets stay secret, Tidy Up the old pile, folders that fill themselves, recordings you can search." width="100%">
 
-The site uses the "Paper and beam" design: a warm paper ground, ink text and one lime accent, with mockups of the
-(dark) app. The home page is static, so it stays fast and needs no scripts to read.
+The site uses the v3 design (`docs/design/website-v3.html` in the app repo): a near-white ground, ink text, one lime
+accent, real app screenshots and a few drawn pieces of the (dark) app. The home page is static, so it stays fast and
+needs no scripts to read.
 
 | Page | What's on it |
 |---|---|
-| `/` | Landing: hero, feature cards, privacy comparison, how it works, download card, FAQ |
-| `/download` | The .dmg download, the first-open steps, SHA-256, and the Buy me a coffee button |
+| `/` | Landing: hero + film, what it does (3 rows), the feature bento, privacy, guides, pricing, FAQ |
+| `/download` | Price and Buy button (or the free .dmg before Dodo is set up), SHA-256, the first-open steps |
+| `/thanks` | Where Dodo sends a buyer: the Download button for that payment, the payment ID to keep, first-open steps |
+| `/get` | Buyers enter the payment ID from their receipt and get the newest .dmg (every update) |
+| `/terms` | What a purchase includes, updates, the refund window |
 | `/guides`, `/guides/<slug>` | How-to guides from `src/content/guides/`. Hidden until a guide is published (see below) |
 | `/compare`, `/compare/<slug>` | "Shotlight vs X" pages from `src/content/compare/`. Hidden until published |
 | `/what-is-shotlight` | The plain definition page (what it does, who it is for, what it needs, price, FAQ) for readers and AI assistants |
@@ -57,11 +61,15 @@ The site uses the "Paper and beam" design: a warm paper ground, ink text and one
 > [!WARNING]
 > **Don't advertise what isn't built.** Check `docs/PRODUCT.md` in the app repo before adding a feature to the copy.
 
-- **One tap downloads.** Every Download button is the `DownloadButton` component: a real link to the `.dmg`
-  (`src/lib/links.ts`). `src/lib/download.ts` then moves the person to the first-open steps: on `/download` it scrolls
-  to them, anywhere else it opens `/download#first-open` after 1.6 s (long enough for the download to start). When
-  `signed` is `true` in `src/data/release.json`, the steps, the scroll and the redirect all switch off.
-- **Buy me a coffee stays in the footer, the header and `/download`** (`BUY_ME_A_COFFEE` in `src/lib/links.ts`).
+- **Paid download (Dodo Payments).** Every Buy button is the `DownloadButton` component. With `DODO_PRODUCT_ID`
+  set it is a plain link to Dodo's hosted checkout (`src/lib/sale.ts`); without one (local runs) it falls back to the
+  free GitHub `.dmg`. A production build without a product ID fails on purpose (`astro.config.mjs`). The price lives in
+  `src/data/pricing.json` and must match the Dodo product.
+- **`api/download.ts` hands over the file.** It checks the payment with Dodo (succeeded, our product, not refunded or
+  disputed), then redirects to GitHub's short-lived signed link for the latest `.dmg` in the private repo
+  `shotlight-dist`. Nothing in the URL is trusted and nothing is stored. The checks are in `api/_lib/dodo.mjs`, tested
+  with `npm test`.
+- **The like button stays in the footer.** Buy me a coffee isn't linked while the app is paid.
 - **Drafts.** A guide with `draft: true` shows in `npm run dev` only. It is left out of the build, the navigation and
   the sitemap until it is verified on a real Mac. Compare pages stay drafts until every cell has a source and a date.
 - **Guide screenshots.** Put real captures in `public/guides/<slug>/` and reference them from the Markdown as `![What it shows](/guides/<slug>/name.png)`. Take them on a Mac with a scratch library (never your own), at 2x, and compress them (WebP or a small PNG). Give each image a descriptive alt text.
@@ -104,6 +112,21 @@ src/
 public/                   favicon, apple-touch-icon, og.png, robots.txt
 ```
 
+## Selling: setup
+
+Environment variables (Vercel › Settings › Environment variables, Production and Preview):
+
+| Variable | What |
+|---|---|
+| `DODO_PRODUCT_ID` | Dodo › Products › the one-time product (`pdt_…`). Read at build time: redeploy after changing |
+| `DODO_MODE` | `test` (uses `test.checkout.dodopayments.com`) or `live`. Read at build time too |
+| `DODO_API_KEY` | Dodo › Developer › API keys, for the same mode. Secret |
+| `GITHUB_DIST_TOKEN` | Fine-grained GitHub token, *Contents: read* on `AMAN123956/shotlight-dist` only. Secret |
+| `GITHUB_DIST_REPO` | Optional, default `AMAN123956/shotlight-dist` |
+| `BLOCKED_PAYMENTS` | Optional, comma-separated payment IDs to turn off (a leaked ID) |
+
+Test cards (test mode): `4242 4242 4242 4242`, any future date, CVV 123. Declined: `4000 0000 0000 0002`. UPI: `success@upi`.
+
 ## Releasing a new app version
 
 ```mermaid
@@ -122,14 +145,15 @@ flowchart LR
     class B,C,D,E,F,G dark
 ```
 
-After `scripts/release.sh X.Y.Z` in the app repo has published the GitHub Release:
+After `scripts/release.sh X.Y.Z` in the app repo has published the GitHub Release (the .dmg to the private `shotlight-dist`, the notes to the public `shotlight-releases`):
 
 1. Copy `build/release-X.Y.Z.json` from the app repo to `src/data/release.json`.
 2. Add `src/content/changelog/X.Y.Z.md` (front matter: `version`, `date`, `summary`; body: the release notes).
 3. Commit and push. Vercel deploys `main`.
 
 > [!NOTE]
-> The `/download` button uses GitHub's `releases/latest/download/Shotlight.dmg` link, so it never needs editing.
+> Buyers always get the newest release of `shotlight-dist` through `/api/download`, so nothing on the site needs
+> editing for a new version except `release.json` and the changelog.
 
 ## Domain
 

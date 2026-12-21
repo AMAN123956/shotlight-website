@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import DownloadButton from '../components/DownloadButton.astro';
 import release from '../data/release.json';
+import pricing from '../data/pricing.json';
 
 const faqs = [
-  { q: 'Is Shotlight free?', a: 'Yes. It is free while in early access, and every copy has every feature. If that changes, payment would happen on this website before the download, never inside the app.' },
+  { q: 'How much is Shotlight?', a: `${pricing.label} once, with no subscription and no account. ${pricing.updates} is included, every copy has every feature, and there is a ${pricing.refundDays}-day refund. You pay on this website before the download; the app itself never checks a purchase.` },
   { q: 'Does Shotlight upload my screenshots?', a: 'No. It reads them on your Mac with Apple’s own tools and keeps its index in a file on your disk. The app has no networking code at all, and you can check that yourself.' },
   { q: 'Which Macs does it run on?', a: `A Mac with ${release.arch} and macOS ${release.minMacOS} or later. On macOS 26 with Apple Intelligence turned on, names are richer. Otherwise Shotlight names a screenshot from the text it reads in it.` },
   { q: 'Does it rename my old screenshots?', a: 'Only if you ask. Tidy Up shows a proposed name for every old screenshot in a folder. You review the list, uncheck what you want to keep, and one Undo reverses the whole batch.' },
@@ -22,7 +23,7 @@ const ld = [
   },
 ];
 ---
-<Base title="What is Shotlight?" description="Shotlight is a free Mac app that names every screenshot the moment you take it and finds any of them by the words inside. Everything runs on your Mac.">
+<Base title="What is Shotlight?" description="Shotlight is a Mac app that names every screenshot the moment you take it and finds any of them by the words inside. Everything runs on your Mac.">
   {ld.map((o) => <script type="application/ld+json" slot="head" set:html={JSON.stringify(o)}></script>)}
   <div class="blob b-lime" style="width:480px;height:300px;left:-120px;top:80px;opacity:.7"></div>
   <div class="blob b-sky" style="width:480px;height:300px;right:-120px;top:40px;opacity:.7"></div>
@@ -30,7 +31,7 @@ const ld = [
   <header class="wrap-s top">
     <span class="pill">About</span>
     <h1 class="display">What is <span class="serif">Shotlight?</span></h1>
-    <div class="answer"><span class="lab"><Icon name="search" class="ic ic-sm" />In one sentence</span><p>Shotlight is a free Mac app that names every screenshot the moment you take it and finds any of them by the words inside. Everything runs on your Mac.</p></div>
+    <div class="answer"><span class="lab"><Icon name="search" class="ic ic-sm" />In one sentence</span><p>Shotlight is a Mac app that names every screenshot the moment you take it and finds any of them by the words inside. Everything runs on your Mac.</p></div>
   </header>
 
   <section class="wrap-s prose body">
@@ -58,7 +59,7 @@ const ld = [
     <p>Shotlight has no networking code, no account and no analytics. It reads screenshots with Apple’s on-device tools and only looks at the folders you pick. The <a href="/privacy">privacy page</a> has the details, and <a href="/verify">this page</a> shows how to check the claim on your own Mac.</p>
 
     <h2>Price</h2>
-    <p>Free while in early access. Every copy has every feature.</p>
+    <p>{pricing.label} once, paid on this website before the download. No subscription, no account, no licence check: the app never goes online. {pricing.updates} is included, with a {pricing.refundDays}-day refund.</p>
 
     <h2>Questions</h2>
     <div class="faq">
@@ -68,7 +69,7 @@ const ld = [
     </div>
 
     <div class="card cta">
-      <div class="stack" style="gap:4px"><b>Version {release.version} for Mac</b><span class="small muted">Free, on-device, no account.</span></div>
+      <div class="stack" style="gap:4px"><b>Version {release.version} for Mac</b><span class="small muted">{pricing.label} once, on-device, no account.</span></div>
       <DownloadButton where="what_is" label="Download for Mac" class="btn btn-beam btn-md" />
     </div>
   </section>

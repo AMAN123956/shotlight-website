@@ -1,19 +1,29 @@
 ---
-// The one Download button. A real link to the .dmg (one tap downloads it), plus the how-to-open flow in
-// src/lib/download.ts. `where` says which button was used (a Clarity tag); all of them count as download_dmg.
+// The one Download / Buy button. Before Dodo is set up (src/lib/sale.ts) it is a real link to the free .dmg plus the
+// how-to-open flow in src/lib/download.ts. Once a product is configured, it is a plain link to Dodo's hosted
+// checkout: no script needed, and the buyer comes back to /thanks for the file.
+// `where` says which button was used (a Clarity tag).
 import release from '../data/release.json';
-import { DOWNLOAD_LATEST } from '../lib/links';
-interface Props { label?: string; where: string; class?: string }
-const { label = 'Download for Mac', where, class: cls = 'btn btn-beam btn-lg' } = Astro.props;
+import pricing from '../data/pricing.json';
+import { SALE_ON, CHECKOUT_URL, DISCOUNTED } from '../lib/sale';
+interface Props { label?: string; where: string; class?: string; icon?: boolean; price?: boolean }
+const { where, class: cls = 'btn btn-beam btn-lg', icon = true, price = false } = Astro.props;
+const label = Astro.props.label ?? (SALE_ON ? 'Buy and download' : 'Download for Mac');
 ---
-<a
-  href={DOWNLOAD_LATEST}
-  class={cls}
-  data-download
-  data-after={release.signed ? 'none' : 'steps'}
-  data-where={where}
-  data-track="download_dmg"
->
-  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>
-  {label}
-</a>
+{SALE_ON ? (
+  <a href={CHECKOUT_URL} class={cls} data-download data-after="none" data-where={where} data-track="buy_click" rel="noopener">
+    {icon && <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>}
+    {label}
+    {price && <span class="price">{DISCOUNTED && <s>{pricing.listLabel}</s>}{pricing.label}</span>}
+  </a>
+) : (
+  <a href={CHECKOUT_URL} class={cls} data-download data-after={release.signed ? 'none' : 'steps'} data-where={where} data-track="download_dmg">
+    {icon && <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>}
+    {label}
+  </a>
+)}
+
+<style>
+  .price s { margin-right: 6px; opacity: 0.6; }
+  .price { font-weight: 500; opacity: 0.72; padding-left: 10px; margin-left: 2px; border-left: 1px solid rgba(10, 10, 12, 0.22); }
+</style>

@@ -68,7 +68,7 @@ On macOS 26 it can also write a transcript of the speech, on your Mac, when macO
 
 In the Library, **Recordings** lists every clip with its length. Move the pointer across a card to look through the recording without opening it. The inspector plays it in place, with the text that was on screen and the transcript, and clicking a line of the transcript plays from there.
 
-If someone reads out a password or a code, Shotlight blanks it in the transcript and keeps that recording out of Spotlight. Shotlight is free while in early access, and the [download page](/download) has the install steps.
+If someone reads out a password or a code, Shotlight blanks it in the transcript and keeps that recording out of Spotlight. Shotlight is a one-time purchase with no subscription, and the [download page](/download) has the install steps.
 
 ## What this does not cover
 

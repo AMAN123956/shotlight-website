@@ -42,7 +42,7 @@ Live Text works on one image at a time, so it is no use when you remember a word
 2. Open the result in the Library.
 3. Find the text Shotlight read from the image and choose **Copy all**.
 
-Because the text is saved, a search for `invoice number` can find the screenshot that shows one, even when its file name says nothing. That is the quickest way to [find an old screenshot on Mac](/guides/find-old-screenshots-mac) when you only remember a word. Shotlight can also [rename each screenshot](/guides/rename-screenshots-mac) from the text it reads. Shotlight reads screenshots with Apple's own text recognition on your Mac, and it blanks anything that looks like a password or a key before it stores a word. It is free while in early access, and the [download page](/download) has the install steps.
+Because the text is saved, a search for `invoice number` can find the screenshot that shows one, even when its file name says nothing. That is the quickest way to [find an old screenshot on Mac](/guides/find-old-screenshots-mac) when you only remember a word. Shotlight can also [rename each screenshot](/guides/rename-screenshots-mac) from the text it reads. Shotlight reads screenshots with Apple's own text recognition on your Mac, and it blanks anything that looks like a password or a key before it stores a word. It is a one-time purchase with no subscription, and the [download page](/download) has the install steps.
 
 ## Tips for cleaner results
 

@@ -15,7 +15,7 @@ faq:
   - q: Should I keep screenshots in the Photos app?
     a: Photos is good for screenshots from your iPhone. On a Mac, screenshots are files you drag into documents, chats and emails, and a folder in Finder is easier to work with.
   - q: Is there an app that organizes screenshots for me?
-    a: Yes. Shotlight names each screenshot from what it shows, files it with rules you set, and finds any of them by the words inside. It runs on your Mac and is free while in early access.
+    a: Yes. Shotlight names each screenshot from what it shows, files it with rules you set, and finds any of them by the words inside. It runs on your Mac and is a one-time purchase, with no subscription.
 ---
 Mac screenshots pile up on the Desktop with names like `Screenshot 2026-11-12 at 9.41.07 PM.png`, and after a few months there are hundreds. Fixing that takes one folder, names that tell the screenshots apart, and a habit of clearing out the ones you are done with. Here is how to set that up with only macOS, and then how Shotlight does it as you capture.
 
@@ -78,7 +78,7 @@ Most screenshots are useful for a day. Two jobs keep the folder small:
 
 ![Shotlight Settings, Rules tab: a rule that moves screenshots mentioning receipt or invoice to a Receipts folder, and one that tags analytics reports and moves them to the Trash after 30 days](../../assets/guides/shotlight-rules.png)
 
-Duplicates and retakes have their own section, and rules can move old screenshots to the Trash after a number of days. Everything goes to the Trash, never straight to deletion, and every step can be undone. Shotlight is free while in early access, and the [download page](/download) has the install steps.
+Duplicates and retakes have their own section, and rules can move old screenshots to the Trash after a number of days. Everything goes to the Trash, never straight to deletion, and every step can be undone. Shotlight is a one-time purchase with no subscription, and the [download page](/download) has the install steps.
 
 ## What this does not cover
 

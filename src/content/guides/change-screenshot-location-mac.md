@@ -81,7 +81,7 @@ Use `png` in place of `jpg` to switch back. `pdf` and `tiff` also work.
 
 When you first open [Shotlight](/what-is-shotlight), its setup shows the folder your Mac saves screenshots to. If that is the Desktop, it offers to save new screenshots to **Pictures › Screenshots** instead, and you can switch back in **Settings**. Shotlight then watches that folder and names each new screenshot from what it shows.
 
-Rules can take it further. A rule such as "When text mentions receipt, move to Receipts" files a screenshot the moment it is named, and the rename pill shows where it went, with **Undo**. Shotlight is free while in early access, and the [download page](/download) has the install steps.
+Rules can take it further. A rule such as "When text mentions receipt, move to Receipts" files a screenshot the moment it is named, and the rename pill shows where it went, with **Undo**. Shotlight is a one-time purchase with no subscription, and the [download page](/download) has the install steps.
 
 ## What this does not cover
 

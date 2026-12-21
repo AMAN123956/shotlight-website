@@ -1,0 +1,61 @@
+---
+// One price, one card. Numbers come from src/data/pricing.json; the Buy button from src/lib/sale.ts.
+import AppIcon from '../AppIcon.astro';
+import DownloadButton from '../DownloadButton.astro';
+import Icon from '../Icon.astro';
+import release from '../../data/release.json';
+import pricing from '../../data/pricing.json';
+import { DISCOUNTED } from '../../lib/sale';
+import { SALE_ON } from '../../lib/sale';
+const perks = [
+  'Every feature, on all your Macs',
+  `${pricing.updates}, from the same link`,
+  'No account, no licence key, no subscription',
+  `${pricing.refundDays}-day refund, no questions`,
+];
+---
+<section id="pricing" class="s wrap" data-section="pricing">
+  <div class="pr">
+    <div class="sh" data-reveal>
+      <span class="kick">Pricing</span>
+      <h2 class="h2">Pay once.<br />Keep it.</h2>
+      <p class="lead">The app never checks anything online, not even a purchase. What you download is yours.</p>
+      {SALE_ON && <p class="small muted bought">Already bought? Updates are free: <a href="/get" data-track="pricing_get_latest">get the latest version</a> with the payment ID from your receipt.</p>}
+    </div>
+    <div class="pcard" data-reveal>
+      <div class="top">
+        <AppIcon size={56} id="pricing" />
+        <div><b>Shotlight for Mac</b><span>Version {release.version} · {release.sizeMB} MB · macOS {release.minMacOS}+</span></div>
+      </div>
+      <p class="amt">{DISCOUNTED && <s aria-label={`was ${pricing.listLabel}`}>{pricing.listLabel}</s>}{pricing.label}<small>one time</small>{DISCOUNTED && <span class="off">{pricing.discountPercent}% off</span>}</p>
+      <ul>
+        {perks.map((p) => <li><Icon name="check" class="ic ic-sm" />{p}</li>)}
+      </ul>
+      <DownloadButton where="pricing" class="btn btn-beam btn-lg wide" label={SALE_ON ? 'Buy and download' : 'Download for Mac'} />
+      <p class="fine">{SALE_ON ? 'Secure checkout by Dodo Payments, who handle tax and receipts' : 'Free while in early access'}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: center; }
+  .bought { margin-top: 6px; }
+  .pcard { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 36px; box-shadow: 0 30px 60px -32px rgba(10, 10, 12, 0.28); transition: transform 300ms var(--ease), box-shadow 300ms var(--ease); }
+  .pcard:hover { transform: translateY(-3px); box-shadow: 0 36px 70px -32px rgba(10, 10, 12, 0.34); }
+  .top { display: flex; align-items: center; gap: 14px; }
+  .top b { display: block; font-size: 18px; letter-spacing: -0.02em; }
+  .top span { display: block; font-size: 13.5px; color: var(--text-3); margin-top: 2px; }
+  .amt { font-size: 64px; letter-spacing: -0.05em; font-weight: 600; line-height: 1; margin-top: 28px; }
+  .amt small { font-size: 17px; color: var(--text-3); letter-spacing: 0; font-weight: 500; margin-left: 8px; }
+  .amt { display: flex; align-items: baseline; flex-wrap: wrap; row-gap: 10px; }
+  .amt s { font-size: 28px; font-weight: 500; color: var(--text-3); letter-spacing: -0.02em; margin-right: 12px; text-decoration-thickness: 2px; }
+  .amt .off { align-self: center; margin-left: auto; font: 600 13px var(--sans); letter-spacing: 0; color: var(--beam-ink); background: var(--beam-tint); border-radius: 999px; padding: 5px 10px; }
+  ul { list-style: none; padding: 0; margin: 24px 0 28px; display: grid; gap: 11px; font-size: 15.5px; color: var(--text-2); }
+  li { display: flex; gap: 10px; align-items: center; }
+  li :global(.ic) { color: var(--beam-ink); stroke-width: 2.8; }
+  .pcard :global(.wide) { width: 100%; }
+  .fine { text-align: center; font-size: 13px; color: var(--text-3); margin-top: 12px; }
+  @media (max-width: 980px) { .pr { grid-template-columns: minmax(0, 1fr); gap: 40px; } }
+  @media (max-width: 640px) { .pcard { padding: 24px; } .amt { font-size: 54px; } }
+  @media (prefers-reduced-motion: reduce) { .pcard { transition: none; } .pcard:hover { transform: none; } }
+</style>

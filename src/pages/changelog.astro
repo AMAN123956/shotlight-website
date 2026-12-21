@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { RELEASES_PAGE } from '../lib/links';
 
 const entries = (await getCollection('changelog')).sort((a, b) =>
   b.data.version.localeCompare(a.data.version, undefined, { numeric: true }),
@@ -14,7 +13,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
     <header class="head">
       <span class="eyebrow">Changelog</span>
       <h1>What’s new</h1>
-      <p class="lede">Every version, newest first. Downloads for older versions are on <a href={RELEASES_PAGE}>GitHub</a>.</p>
+      <p class="lede">Every version, newest first. Buyers get the newest one at <a href="/get">shotlight.lol/get</a>.</p>
     </header>
     {rendered.map(({ e, Content }, i) => (
       <article class="entry" id={`v${e.data.version}`}>

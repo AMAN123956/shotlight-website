@@ -1,17 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/home/Hero.astro';
-import Proof from '../components/home/Proof.astro';
-import Features from '../components/home/Features.astro';
+import WhatItDoes from '../components/home/WhatItDoes.astro';
+import Bento from '../components/home/Bento.astro';
 import PrivacySection from '../components/home/PrivacySection.astro';
-import HowItWorks from '../components/home/HowItWorks.astro';
 import GuidesTeaser from '../components/home/GuidesTeaser.astro';
-import DownloadCard from '../components/home/DownloadCard.astro';
+import Pricing from '../components/home/Pricing.astro';
 import Faq from '../components/home/Faq.astro';
-import ClosingBand from '../components/home/ClosingBand.astro';
 import release from '../data/release.json';
+import pricing from '../data/pricing.json';
 import { publishedGuides } from '../lib/content';
-import { DOWNLOAD_LATEST } from '../lib/links';
+import { SALE_ON } from '../lib/sale';
 
 const guides = await publishedGuides();
 const site = (Astro.site ?? new URL('https://www.shotlight.lol')).href.replace(/\/$/, '');
@@ -23,9 +22,9 @@ const app = {
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: `macOS ${release.minMacOS} or later`,
   softwareVersion: release.version,
-  downloadUrl: DOWNLOAD_LATEST,
+  downloadUrl: site + '/download',
   url: site + '/',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  offers: { '@type': 'Offer', price: SALE_ON ? pricing.amount.toFixed(2) : '0', priceCurrency: pricing.currency, url: site + '/#pricing' },
 };
 const org = {
   '@context': 'https://schema.org',
@@ -40,12 +39,16 @@ const webSite = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'S
 <Base path="/">
   {[app, org, webSite].map((o) => <script type="application/ld+json" slot="head" set:html={JSON.stringify(o)}></script>)}
   <Hero />
-  <Proof />
-  <Features />
+  <WhatItDoes />
+  <Bento />
   <PrivacySection />
-  <HowItWorks />
   <GuidesTeaser posts={guides} />
-  <DownloadCard />
+  <Pricing />
   <Faq />
-  <ClosingBand />
+  <div class="end"></div>
 </Base>
+
+<style>
+  .end { height: 128px; }
+  @media (max-width: 640px) { .end { height: 88px; } }
+</style>
